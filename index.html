@@ -3,67 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D AI Net Learner — Auto Memory & Voice Studio</title>
+  <title>3D AI Face Memo — Live Net Learner</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: #070c18;
+      background: #060b16;
       color: #f1f5f9;
       min-height: 100vh;
+      padding: 12px;
     }
-    #lockScreen {
-      position: fixed;
-      inset: 0;
-      background: #050811;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .lock-card {
-      background: #10182d;
-      border: 1px solid #26365c;
-      border-radius: 16px;
-      padding: 24px;
-      width: 100%;
-      max-width: 360px;
-      text-align: center;
-    }
-    .wrap {
+    .container {
       max-width: 720px;
       margin: 0 auto;
-      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .card {
       background: #0f172a;
       border: 1px solid #1e293b;
-      padding: 10px 14px;
-      border-radius: 12px;
-    }
-    #canvas3d {
-      width: 100%;
-      height: 220px;
       border-radius: 14px;
-      background: radial-gradient(circle at center, #1d2f54 0%, #070b14 100%);
-      border: 1px solid #23355c;
-    }
-    .panel {
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
       padding: 12px;
       display: flex;
       flex-direction: column;
+      gap: 10px;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #172554;
+      color: #93c5fd;
+      border: 1px solid #1d4ed8;
+    }
+    #faceCanvas {
+      width: 100%;
+      height: 230px;
+      border-radius: 14px;
+      background: radial-gradient(circle at center, #1e3a8a 0%, #090e1a 72%);
+      border: 1px solid #24365c;
+      display: block;
+    }
+    .grid-btns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 560px) {
+      .grid-btns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     .row {
       display: flex;
@@ -71,29 +67,28 @@
       gap: 8px;
       align-items: center;
     }
-    button, input, select {
+    input, select, button {
       border-radius: 10px;
       border: 1px solid #334155;
-      padding: 9px 12px;
-      font-size: 13.5px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    input, select {
+      background: #070c18;
+      color: #f8fafc;
+      flex: 1;
+      min-width: 140px;
     }
     button {
       background: #2563eb;
-      color: #fff;
+      color: #ffffff;
       font-weight: 600;
       cursor: pointer;
     }
     button.sec { background: #1e293b; color: #e2e8f0; }
-    button.ok { background: #0f766e; color: #fff; }
-    button.warn { background: #b45309; color: #fff; }
-    button.danger { background: #b91c1c; color: #fff; }
-    input, select {
-      background: #090e1a;
-      color: #f8fafc;
-      flex: 1;
-      min-width: 150px;
-    }
-    #chatBox {
+    button.green { background: #0f766e; color: #ffffff; }
+    button.red { background: #b91c1c; color: #ffffff; }
+    #chatArea {
       max-height: 260px;
       overflow-y: auto;
       display: flex;
@@ -101,187 +96,240 @@
       gap: 8px;
       padding-right: 4px;
     }
-    .bubble {
-      padding: 9px 12px;
-      border-radius: 11px;
-      font-size: 13.5px;
+    .msg {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
       line-height: 1.5;
       white-space: pre-line;
     }
-    .bubble.user { background: #1d4ed8; align-self: flex-end; max-width: 86%; }
-    .bubble.ai { background: #1e293b; align-self: flex-start; max-width: 90%; }
-    .meta { font-size: 11px; color: #94a3b8; margin-top: 4px; }
-    video#camVideo {
+    .msg.user {
+      background: #1d4ed8;
+      color: #fff;
+      align-self: flex-end;
+      max-width: 86%;
+    }
+    .msg.ai {
+      background: #1e293b;
+      color: #f1f5f9;
+      align-self: flex-start;
+      max-width: 92%;
+    }
+    .sub { font-size: 11.5px; color: #94a3b8; margin-top: 4px; }
+    video#camBox {
       width: 100%;
       max-height: 210px;
       border-radius: 10px;
       background: #000;
       display: none;
     }
-    .pill { font-size: 12px; color: #93c5fd; }
+    /* Optional Lock Overlay (only opens when user taps Lock) */
+    #lockModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.96);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
 
-  <!-- পাসওয়ার্ড লক -->
-  <div id="lockScreen">
-    <div class="lock-card">
-      <h3 id="lockHeading">অ্যাপ লক</h3>
-      <p id="lockSub" class="pill">পাসওয়ার্ড দিন</p>
-      <input type="password" id="passInput" placeholder="পাসওয়ার্ড লিখুন..." />
-      <div style="margin-top:12px;">
-        <button id="passBtn">প্রবেশ করুন</button>
+  <!-- অপশনাল লক মোডাল (ডিফল্টভাবে বন্ধ থাকে, 'লক করুন' চাপলে খুলে) -->
+  <div id="lockModal">
+    <div class="modal-card">
+      <strong>অ্যাপ লক</strong>
+      <span class="sub">পিন/পাসওয়ার্ড লিখে আনলক করুন (খালি রেখে ওপেন করতে পারেন)</span>
+      <input id="modalPassInput" type="password" placeholder="পাসওয়ার্ড লিখুন..." />
+      <div class="row" style="justify-content:center;">
+        <button id="modalUnlockBtn">আনলক</button>
+        <button id="modalSkipBtn" class="sec">লক ছাড়াই খুলুন</button>
       </div>
-      <p id="passErr" class="pill" style="color:#f87171; margin-top:8px;"></p>
+      <div id="modalPassNote" class="sub" style="color:#fca5a5;"></div>
     </div>
   </div>
 
-  <div class="wrap">
-    <div class="topbar">
-      <div>
-        <strong>3D AI Net Learner</strong>
-        <div id="memCounter" class="pill">মেমোরি: ০টি তথ্য</div>
+  <div class="container">
+    <!-- হেডার ও মেমোরি কাউন্টার -->
+    <div class="card">
+      <div class="header-row">
+        <div>
+          <strong style="font-size:16px;">3D AI Face Memo</strong>
+          <div id="memInfo" class="sub">মেমোরি: ০টি তথ্য সেভ করা আছে</div>
+        </div>
+        <span id="statusBadge" class="badge">লাইভ প্রস্তুত</span>
       </div>
-      <span id="liveStatus" class="pill">প্রস্তুত</span>
     </div>
 
-    <!-- 3D মডেল -->
-    <canvas id="canvas3d"></canvas>
+    <!-- 3D Face / Neural Core Canvas -->
+    <canvas id="faceCanvas"></canvas>
 
-    <!-- নেট লার্নিং ও ভয়েস অপশন -->
-    <div class="panel">
+    <!-- মূল কন্ট্রোল অপশনসমূহ -->
+    <div class="card">
+      <div class="grid-btns">
+        <button id="voiceBtn">🎤 ভয়েস ইনপুট</button>
+        <button id="ttsBtn" class="sec">🔊 উত্তর শুনুন</button>
+        <button id="faceMoodBtn" class="sec">😊 ফেস: Calm</button>
+        <button id="lockOpenBtn" class="sec">🔒 লক করুন</button>
+      </div>
+
       <div class="row">
-        <label class="pill">মোড:</label>
-        <select id="learnMode">
-          <option value="auto">স্মার্ট: মেমোরি আগে, না পেলে নেট থেকে শিখবে</option>
-          <option value="net-force">সবসময় নেট থেকে নতুন তথ্য খুঁজে শিখবে</option>
-          <option value="memory-only">শুধু নিজের মেমোরি থেকে উত্তর দেবে</option>
+        <select id="searchMode">
+          <option value="smart">মেমোরি আগে → না পেলে নেট থেকে শিখবে</option>
+          <option value="net">সবসময় নেট থেকে নতুন তথ্য খুঁজে শিখবে</option>
+          <option value="mem">শুধু নিজের মেমোরি থেকে উত্তর দেবে</option>
         </select>
-        <label class="pill"><input type="checkbox" id="autoSpeak" checked /> ভয়েস উত্তর</label>
-      </div>
-
-      <div class="row">
-        <button id="micStartBtn">🎤 ভয়েস ইনপুট</button>
-        <button id="speakBtn" class="sec">🔊 উত্তর শুনুন</button>
-        <button id="animBtn" class="sec">✨ 3D: Pulse</button>
-        <button id="lockBtn" class="sec">🔒 লক</button>
+        <label class="sub"><input type="checkbox" id="autoVoiceReply" checked /> অটো ভয়েস উত্তর</label>
       </div>
     </div>
 
-    <!-- প্রশ্ন / নেট সার্চ / সরাসরি শেখানো -->
-    <div class="panel">
-      <div id="chatBox"></div>
+    <!-- প্রশ্ন করা ও সরাসরি শেখানোর প্যানেল -->
+    <div class="card">
+      <div id="chatArea"></div>
+
       <div class="row">
-        <input type="text" id="mainInput" placeholder="যেকোনো প্রশ্ন করুন বা নেট থেকে শিখতে বলুন..." />
-        <button id="askBtn">জিজ্ঞেস / শিখুন</button>
+        <input id="askBox" type="text" placeholder="প্রশ্ন লিখুন বা নেট থেকে শিখতে বলুন..." />
+        <button id="sendAskBtn">জিজ্ঞেস করুন</button>
       </div>
+
       <div class="row">
-        <input type="text" id="teachQ" placeholder="সরাসরি শেখান: প্রশ্ন / বিষয়..." />
-        <input type="text" id="teachA" placeholder="সরাসরি শেখান: উত্তর..." />
-        <button id="teachSaveBtn" class="ok">🧠 মেমোরিতে সেভ</button>
+        <input id="learnQ" type="text" placeholder="নিজে শেখান: প্রশ্ন / বিষয়" />
+        <input id="learnA" type="text" placeholder="নিজে শেখান: উত্তর" />
+        <button id="saveLearnBtn" class="green">মেমোরিতে সেভ</button>
       </div>
     </div>
 
-    <!-- ক্যামেরা অপশন -->
-    <div class="panel">
+    <!-- ক্যামেরা প্যানেল -->
+    <div class="card">
       <div class="row">
-        <button id="camOpenBtn" class="sec">📷 ক্যামেরা চালু</button>
-        <button id="camCloseBtn" class="sec">⏹️ ক্যামেরা বন্ধ</button>
-        <button id="camShotBtn" class="sec">📸 স্ন্যাপশট</button>
+        <button id="camStart" class="sec">📷 ক্যামেরা চালু</button>
+        <button id="camStop" class="sec">⏹️ ক্যামেরা বন্ধ</button>
+        <button id="camSnap" class="sec">📸 স্ন্যাপশট সেভ</button>
       </div>
-      <video id="camVideo" autoplay playsinline></video>
-      <canvas id="camShotCanvas" style="display:none;"></canvas>
+      <video id="camBox" autoplay playsinline></video>
+      <canvas id="snapCanvas" style="display:none;"></canvas>
     </div>
 
-    <!-- মেমোরি ম্যানেজমেন্ট, ব্যাকআপ ও রিসেট -->
-    <div class="panel">
+    <!-- মেমোরি ব্যাকআপ, রিস্টোর ও রিসেট -->
+    <div class="card">
       <div class="row">
-        <button id="showMemBtn" class="sec">📚 সেভ করা মেমোরি দেখুন</button>
-        <button id="exportJsonBtn" class="sec">💾 ব্যাকআপ JSON</button>
-        <button id="importJsonBtn" class="sec">📂 রিস্টোর JSON</button>
-        <input type="file" id="importFile" accept="application/json" style="display:none;" />
-        <button id="wipeBtn" class="danger">🗑️ রিসেট</button>
+        <button id="viewAllMemBtn" class="sec">📚 মেমোরি দেখুন</button>
+        <button id="doBackupBtn" class="sec">💾 ব্যাকআপ JSON</button>
+        <button id="doRestoreBtn" class="sec">📂 রিস্টোর JSON</button>
+        <input id="restorePicker" type="file" accept="application/json" style="display:none;" />
+        <button id="wipeAllBtn" class="red">🗑️ সব ক্লিয়ার</button>
       </div>
     </div>
   </div>
 
   <script>
-    const DB = {
-      MEM: "ai_net_learner_memory_v2",
-      PASS: "ai_net_learner_pass_v2",
-      SNAPS: "ai_net_learner_snaps_v2"
+    const KEYS = {
+      MEMORY: "face_ai_memo_v3",
+      PASS: "face_ai_pass_v3",
+      SNAPS: "face_ai_snaps_v3"
     };
 
-    let lastReply = "স্বাগতম! আমি নেট থেকে শিখতে এবং মেমোরিতে রাখতে পারি।";
-    let animIdx = 0;
-    let streamRef = null;
+    let lastReplyText = "আমি প্রস্তুত। আপনি প্রশ্ন করলে মেমোরি বা নেট থেকে উত্তর দেব এবং সেভ রাখব।";
+    let faceState = 0; // 0: Calm, 1: Active/Talking, 2: Wave
+    let activeCamStream = null;
 
-    const statusEl = document.getElementById("liveStatus");
-    const memCounterEl = document.getElementById("memCounter");
-    const chatBox = document.getElementById("chatBox");
+    const statusBadge = document.getElementById("statusBadge");
+    const memInfo = document.getElementById("memInfo");
+    const chatArea = document.getElementById("chatArea");
 
-    function setStatus(t) { statusEl.textContent = t; }
-
-    function loadDB() {
-      try { return JSON.parse(localStorage.getItem(DB.MEM) || "{}"); }
-      catch { return {}; }
+    function setBadge(text) {
+      statusBadge.textContent = text;
     }
 
-    function saveDB(obj) {
-      localStorage.setItem(DB.MEM, JSON.stringify(obj));
-      updateCounter();
+    function readMemory() {
+      try {
+        return JSON.parse(localStorage.getItem(KEYS.MEMORY) || "{}");
+      } catch {
+        return {};
+      }
     }
 
-    function updateCounter() {
-      const count = Object.keys(loadDB()).length;
-      memCounterEl.textContent = `মেমোরি: ${count}টি তথ্য`;
+    function writeMemory(obj) {
+      localStorage.setItem(KEYS.MEMORY, JSON.stringify(obj));
+      const count = Object.keys(obj).length;
+      memInfo.textContent = `মেমোরি: ${count}টি তথ্য সেভ করা আছে`;
     }
-    updateCounter();
+    writeMemory(readMemory());
 
-    function addBubble(text, role = "ai", tag = "") {
-      const box = document.createElement("div");
-      box.className = `bubble ${role}`;
-      box.textContent = text;
-      if (tag) {
+    function pushMessage(text, sender = "ai", meta = "") {
+      const el = document.createElement("div");
+      el.className = `msg ${sender}`;
+      el.textContent = text;
+      if (meta) {
         const m = document.createElement("div");
-        m.className = "meta";
-        m.textContent = tag;
-        box.appendChild(m);
+        m.className = "sub";
+        m.textContent = meta;
+        el.appendChild(m);
       }
-      chatBox.appendChild(box);
-      chatBox.scrollTop = chatBox.scrollHeight;
+      chatArea.appendChild(el);
+      chatArea.scrollTop = chatArea.scrollHeight;
     }
 
-    // লক সিস্টেম
-    const lockScreen = document.getElementById("lockScreen");
-    const lockHeading = document.getElementById("lockHeading");
-    const lockSub = document.getElementById("lockSub");
-    const passInput = document.getElementById("passInput");
-    const passErr = document.getElementById("passErr");
-
-    function openLock() {
-      const saved = localStorage.getItem(DB.PASS);
-      lockScreen.style.display = "flex";
-      passInput.value = "";
-      passErr.textContent = "";
-      if (!saved) {
-        lockHeading.textContent = "নতুন পাসওয়ার্ড সেট করুন";
-        lockSub.textContent = "অ্যাপ লক করতে পাসওয়ার্ড তৈরি করুন";
-        document.getElementById("passBtn").textContent = "সেট করুন";
-      } else {
-        lockHeading.textContent = "অ্যাপ লক করা আছে";
-        lockSub.textContent = "পাসওয়ার্ড দিয়ে আনলক করুন";
-        document.getElementById("passBtn").textContent = "আনলক করুন";
-      }
+    // বাংলা ভয়েস আউটপুট (TTS)
+    function speakText(text) {
+      if (!document.getElementById("autoVoiceReply").checked) return;
+      if (!("speechSynthesis" in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const bn = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("bn"));
+        utter.lang = bn ? bn.lang : "bn-BD";
+        if (bn) utter.voice = bn;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
     }
 
-    document.getElementById("passBtn").addEventListener("click", () => {
-      const val = passInput.value.trim();
-      if (val.length < 3) {
-        passErr.textContent = "অন্তত ৩ অক্ষরের পাসওয়ার্ড দিন।";
-        return;
-      }
-      const saved = localStorage.getItem(DB.PASS);
-      if (!saved) {
-        localStorage.setItem(DB.PASS, val);
-        lockScreen.style.display = "
+    document.getElementById("ttsBtn").addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(lastReplyText);
+      utter.lang = "bn-BD";
+      window.speechSynthesis.speak(utter);
+    });
+
+    // 3D Face / Core Setup
+    let headGroup, leftEye, rightEye, mouthBar, outerRing;
+    try {
+      const fCanvas = document.getElementById("faceCanvas");
+      const w = fCanvas.clientWidth || 320;
+      const h = 230;
+      const scene = new THREE.Scene();
+      const cam = new THREE.PerspectiveCamera(55, w / h, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ canvas: fCanvas, antialias: true, alpha: true });
+      renderer.setSize(w, h);
+
+      headGroup = new THREE.Group();
+
+      const headMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.15, 24, 20),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
+      );
+      headGroup.add(headMesh);
+
+      const eyeGeo = new THREE.SphereGeometry(0.11, 12, 12);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+      rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+      leftEye.position.set(-0.38, 0.2, 1.02);
+      rightEye.position.set(0.3
