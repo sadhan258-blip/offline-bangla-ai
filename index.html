@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D AI Face Memo — Live Net Learner</title>
+  <title>3D AI Memo — Complete Net Learner</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: #060b16;
+      background: #070c18;
       color: #f1f5f9;
       min-height: 100vh;
       padding: 12px;
     }
-    .container {
+    .app {
       max-width: 720px;
       margin: 0 auto;
       display: flex;
@@ -30,7 +30,7 @@
       flex-direction: column;
       gap: 10px;
     }
-    .header-row {
+    .top-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -45,21 +45,33 @@
       color: #93c5fd;
       border: 1px solid #1d4ed8;
     }
-    #faceCanvas {
+    .muted {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    #canvas3d {
       width: 100%;
-      height: 230px;
+      height: 220px;
       border-radius: 14px;
-      background: radial-gradient(circle at center, #1e3a8a 0%, #090e1a 72%);
+      background: radial-gradient(circle at center, #1b2f56 0%, #070b14 75%);
       border: 1px solid #24365c;
       display: block;
     }
-    .grid-btns {
+    .grid-4 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
     @media (min-width: 560px) {
-      .grid-btns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 560px) {
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     .row {
       display: flex;
@@ -88,7 +100,7 @@
     button.sec { background: #1e293b; color: #e2e8f0; }
     button.green { background: #0f766e; color: #ffffff; }
     button.red { background: #b91c1c; color: #ffffff; }
-    #chatArea {
+    #chatLog {
       max-height: 260px;
       overflow-y: auto;
       display: flex;
@@ -105,7 +117,7 @@
     }
     .msg.user {
       background: #1d4ed8;
-      color: #fff;
+      color: #ffffff;
       align-self: flex-end;
       max-width: 86%;
     }
@@ -115,16 +127,14 @@
       align-self: flex-start;
       max-width: 92%;
     }
-    .sub { font-size: 11.5px; color: #94a3b8; margin-top: 4px; }
-    video#camBox {
+    video#cameraPreview {
       width: 100%;
       max-height: 210px;
       border-radius: 10px;
       background: #000;
       display: none;
     }
-    /* Optional Lock Overlay (only opens when user taps Lock) */
-    #lockModal {
+    #lockOverlay {
       position: fixed;
       inset: 0;
       background: rgba(5, 8, 17, 0.96);
@@ -134,7 +144,7 @@
       justify-content: center;
       padding: 16px;
     }
-    .modal-card {
+    .lock-box {
       width: 100%;
       max-width: 340px;
       background: #0f172a;
@@ -150,186 +160,24 @@
 </head>
 <body>
 
-  <!-- অপশনাল লক মোডাল (ডিফল্টভাবে বন্ধ থাকে, 'লক করুন' চাপলে খুলে) -->
-  <div id="lockModal">
-    <div class="modal-card">
+  <!-- অপশনাল লক মোডাল (অ্যাপ খোলার সাথে সাথে আটকাবে না; 'লক করুন' চাপলে খুলবে) -->
+  <div id="lockOverlay">
+    <div class="lock-box">
       <strong>অ্যাপ লক</strong>
-      <span class="sub">পিন/পাসওয়ার্ড লিখে আনলক করুন (খালি রেখে ওপেন করতে পারেন)</span>
-      <input id="modalPassInput" type="password" placeholder="পাসওয়ার্ড লিখুন..." />
+      <span class="muted">পাসওয়ার্ড লিখে আনলক করুন (খালি রেখেও বাতিল করতে পারেন)</span>
+      <input id="lockPassInput" type="password" placeholder="পাসওয়ার্ড লিখুন..." />
       <div class="row" style="justify-content:center;">
-        <button id="modalUnlockBtn">আনলক</button>
-        <button id="modalSkipBtn" class="sec">লক ছাড়াই খুলুন</button>
+        <button id="lockUnlockBtn">আনলক</button>
+        <button id="lockCancelBtn" class="sec">বাতিল</button>
       </div>
-      <div id="modalPassNote" class="sub" style="color:#fca5a5;"></div>
+      <div id="lockNote" class="muted" style="color:#fca5a5;"></div>
     </div>
   </div>
 
-  <div class="container">
-    <!-- হেডার ও মেমোরি কাউন্টার -->
+  <div class="app">
+    <!-- হেডার -->
     <div class="card">
-      <div class="header-row">
+      <div class="top-row">
         <div>
-          <strong style="font-size:16px;">3D AI Face Memo</strong>
-          <div id="memInfo" class="sub">মেমোরি: ০টি তথ্য সেভ করা আছে</div>
-        </div>
-        <span id="statusBadge" class="badge">লাইভ প্রস্তুত</span>
-      </div>
-    </div>
-
-    <!-- 3D Face / Neural Core Canvas -->
-    <canvas id="faceCanvas"></canvas>
-
-    <!-- মূল কন্ট্রোল অপশনসমূহ -->
-    <div class="card">
-      <div class="grid-btns">
-        <button id="voiceBtn">🎤 ভয়েস ইনপুট</button>
-        <button id="ttsBtn" class="sec">🔊 উত্তর শুনুন</button>
-        <button id="faceMoodBtn" class="sec">😊 ফেস: Calm</button>
-        <button id="lockOpenBtn" class="sec">🔒 লক করুন</button>
-      </div>
-
-      <div class="row">
-        <select id="searchMode">
-          <option value="smart">মেমোরি আগে → না পেলে নেট থেকে শিখবে</option>
-          <option value="net">সবসময় নেট থেকে নতুন তথ্য খুঁজে শিখবে</option>
-          <option value="mem">শুধু নিজের মেমোরি থেকে উত্তর দেবে</option>
-        </select>
-        <label class="sub"><input type="checkbox" id="autoVoiceReply" checked /> অটো ভয়েস উত্তর</label>
-      </div>
-    </div>
-
-    <!-- প্রশ্ন করা ও সরাসরি শেখানোর প্যানেল -->
-    <div class="card">
-      <div id="chatArea"></div>
-
-      <div class="row">
-        <input id="askBox" type="text" placeholder="প্রশ্ন লিখুন বা নেট থেকে শিখতে বলুন..." />
-        <button id="sendAskBtn">জিজ্ঞেস করুন</button>
-      </div>
-
-      <div class="row">
-        <input id="learnQ" type="text" placeholder="নিজে শেখান: প্রশ্ন / বিষয়" />
-        <input id="learnA" type="text" placeholder="নিজে শেখান: উত্তর" />
-        <button id="saveLearnBtn" class="green">মেমোরিতে সেভ</button>
-      </div>
-    </div>
-
-    <!-- ক্যামেরা প্যানেল -->
-    <div class="card">
-      <div class="row">
-        <button id="camStart" class="sec">📷 ক্যামেরা চালু</button>
-        <button id="camStop" class="sec">⏹️ ক্যামেরা বন্ধ</button>
-        <button id="camSnap" class="sec">📸 স্ন্যাপশট সেভ</button>
-      </div>
-      <video id="camBox" autoplay playsinline></video>
-      <canvas id="snapCanvas" style="display:none;"></canvas>
-    </div>
-
-    <!-- মেমোরি ব্যাকআপ, রিস্টোর ও রিসেট -->
-    <div class="card">
-      <div class="row">
-        <button id="viewAllMemBtn" class="sec">📚 মেমোরি দেখুন</button>
-        <button id="doBackupBtn" class="sec">💾 ব্যাকআপ JSON</button>
-        <button id="doRestoreBtn" class="sec">📂 রিস্টোর JSON</button>
-        <input id="restorePicker" type="file" accept="application/json" style="display:none;" />
-        <button id="wipeAllBtn" class="red">🗑️ সব ক্লিয়ার</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const KEYS = {
-      MEMORY: "face_ai_memo_v3",
-      PASS: "face_ai_pass_v3",
-      SNAPS: "face_ai_snaps_v3"
-    };
-
-    let lastReplyText = "আমি প্রস্তুত। আপনি প্রশ্ন করলে মেমোরি বা নেট থেকে উত্তর দেব এবং সেভ রাখব।";
-    let faceState = 0; // 0: Calm, 1: Active/Talking, 2: Wave
-    let activeCamStream = null;
-
-    const statusBadge = document.getElementById("statusBadge");
-    const memInfo = document.getElementById("memInfo");
-    const chatArea = document.getElementById("chatArea");
-
-    function setBadge(text) {
-      statusBadge.textContent = text;
-    }
-
-    function readMemory() {
-      try {
-        return JSON.parse(localStorage.getItem(KEYS.MEMORY) || "{}");
-      } catch {
-        return {};
-      }
-    }
-
-    function writeMemory(obj) {
-      localStorage.setItem(KEYS.MEMORY, JSON.stringify(obj));
-      const count = Object.keys(obj).length;
-      memInfo.textContent = `মেমোরি: ${count}টি তথ্য সেভ করা আছে`;
-    }
-    writeMemory(readMemory());
-
-    function pushMessage(text, sender = "ai", meta = "") {
-      const el = document.createElement("div");
-      el.className = `msg ${sender}`;
-      el.textContent = text;
-      if (meta) {
-        const m = document.createElement("div");
-        m.className = "sub";
-        m.textContent = meta;
-        el.appendChild(m);
-      }
-      chatArea.appendChild(el);
-      chatArea.scrollTop = chatArea.scrollHeight;
-    }
-
-    // বাংলা ভয়েস আউটপুট (TTS)
-    function speakText(text) {
-      if (!document.getElementById("autoVoiceReply").checked) return;
-      if (!("speechSynthesis" in window) || !text) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const bn = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("bn"));
-        utter.lang = bn ? bn.lang : "bn-BD";
-        if (bn) utter.voice = bn;
-        window.speechSynthesis.speak(utter);
-      } catch (_) {}
-    }
-
-    document.getElementById("ttsBtn").addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(lastReplyText);
-      utter.lang = "bn-BD";
-      window.speechSynthesis.speak(utter);
-    });
-
-    // 3D Face / Core Setup
-    let headGroup, leftEye, rightEye, mouthBar, outerRing;
-    try {
-      const fCanvas = document.getElementById("faceCanvas");
-      const w = fCanvas.clientWidth || 320;
-      const h = 230;
-      const scene = new THREE.Scene();
-      const cam = new THREE.PerspectiveCamera(55, w / h, 0.1, 100);
-      const renderer = new THREE.WebGLRenderer({ canvas: fCanvas, antialias: true, alpha: true });
-      renderer.setSize(w, h);
-
-      headGroup = new THREE.Group();
-
-      const headMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(1.15, 24, 20),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
-      );
-      headGroup.add(headMesh);
-
-      const eyeGeo = new THREE.SphereGeometry(0.11, 12, 12);
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-      leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-      rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-      leftEye.position.set(-0.38, 0.2, 1.02);
-      rightEye.position.set(0.3
+          <strong style="font-size:16px;">3D AI Memo</strong>
+          <div id="memCountText" class="muted">মেমোর
