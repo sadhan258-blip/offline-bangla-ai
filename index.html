@@ -3,22 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D AI Memo — Offline Bangla AI</title>
+  <title>3D AI Net Learner — Auto Memory & Voice Studio</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: #0b1020;
+      background: #070c18;
       color: #f1f5f9;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
     }
     #lockScreen {
       position: fixed;
       inset: 0;
-      background: #070b16;
+      background: #050811;
       z-index: 9999;
       display: flex;
       align-items: center;
@@ -26,465 +24,264 @@
       padding: 20px;
     }
     .lock-card {
-      background: #131b31;
-      border: 1px solid #283558;
+      background: #10182d;
+      border: 1px solid #26365c;
       border-radius: 16px;
       padding: 24px;
       width: 100%;
       max-width: 360px;
       text-align: center;
     }
-    .app-wrap {
-      max-width: 680px;
-      width: 100%;
+    .wrap {
+      max-width: 720px;
       margin: 0 auto;
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
     #canvas3d {
       width: 100%;
-      height: 240px;
+      height: 220px;
       border-radius: 14px;
-      background: radial-gradient(circle at center, #1b2a4a 0%, #090d1a 100%);
-      border: 1px solid #253356;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    button, input {
-      border-radius: 10px;
-      border: 1px solid #33446e;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    button {
-      background: #2563eb;
-      color: #fff;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    button.secondary { background: #1e293b; color: #e2e8f0; }
-    button.danger { background: #b91c1c; color: #fff; }
-    input {
-      background: #111827;
-      color: #f8fafc;
-      flex: 1;
-      min-width: 160px;
+      background: radial-gradient(circle at center, #1d2f54 0%, #070b14 100%);
+      border: 1px solid #23355c;
     }
     .panel {
-      background: #121a2f;
-      border: 1px solid #243252;
+      background: #0f172a;
+      border: 1px solid #1e293b;
       border-radius: 12px;
       padding: 12px;
-    }
-    #chatLog {
-      max-height: 220px;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .msg {
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      line-height: 1.45;
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
-    .msg.user { background: #1d4ed8; align-self: flex-end; max-width: 85%; }
-    .msg.ai { background: #1e293b; align-self: flex-start; max-width: 85%; }
-    video#cameraPreview {
+    button, input, select {
+      border-radius: 10px;
+      border: 1px solid #334155;
+      padding: 9px 12px;
+      font-size: 13.5px;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.sec { background: #1e293b; color: #e2e8f0; }
+    button.ok { background: #0f766e; color: #fff; }
+    button.warn { background: #b45309; color: #fff; }
+    button.danger { background: #b91c1c; color: #fff; }
+    input, select {
+      background: #090e1a;
+      color: #f8fafc;
+      flex: 1;
+      min-width: 150px;
+    }
+    #chatBox {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .bubble {
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .bubble.user { background: #1d4ed8; align-self: flex-end; max-width: 86%; }
+    .bubble.ai { background: #1e293b; align-self: flex-start; max-width: 90%; }
+    .meta { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    video#camVideo {
       width: 100%;
-      max-height: 220px;
+      max-height: 210px;
       border-radius: 10px;
       background: #000;
       display: none;
-      margin-top: 8px;
     }
-    .status { font-size: 12px; color: #94a3b8; }
+    .pill { font-size: 12px; color: #93c5fd; }
   </style>
 </head>
 <body>
 
+  <!-- পাসওয়ার্ড লক -->
   <div id="lockScreen">
     <div class="lock-card">
-      <h3 id="lockTitle">অ্যাপ লক</h3>
-      <p id="lockHint" class="status">পিন/পাসওয়ার্ড দিন</p>
-      <input type="password" id="lockInput" placeholder="পাসওয়ার্ড লিখুন..." />
-      <div style="margin-top:12px; display:flex; gap:8px; justify-content:center;">
-        <button id="unlockBtn">আনলক করুন</button>
+      <h3 id="lockHeading">অ্যাপ লক</h3>
+      <p id="lockSub" class="pill">পাসওয়ার্ড দিন</p>
+      <input type="password" id="passInput" placeholder="পাসওয়ার্ড লিখুন..." />
+      <div style="margin-top:12px;">
+        <button id="passBtn">প্রবেশ করুন</button>
       </div>
-      <p id="lockMsg" class="status" style="color:#f87171; margin-top:8px;"></p>
+      <p id="passErr" class="pill" style="color:#f87171; margin-top:8px;"></p>
     </div>
   </div>
 
-  <div class="app-wrap">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>3D AI Memo</strong>
-      <span id="statusText" class="status">প্রস্তুত</span>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <strong>3D AI Net Learner</strong>
+        <div id="memCounter" class="pill">মেমোরি: ০টি তথ্য</div>
+      </div>
+      <span id="liveStatus" class="pill">প্রস্তুত</span>
     </div>
 
+    <!-- 3D মডেল -->
     <canvas id="canvas3d"></canvas>
 
-    <div class="toolbar">
-      <button id="micBtn">🎤 ভয়েস ইনপুট</button>
-      <button id="speakLastBtn" class="secondary">🔊 সর্বশেষ উত্তর শুনুন</button>
-      <button id="animModeBtn" class="secondary">✨ 3D অ্যানিমেশন: Pulse</button>
-      <button id="lockNowBtn" class="secondary">🔒 লক করুন</button>
-    </div>
-
+    <!-- নেট লার্নিং ও ভয়েস অপশন -->
     <div class="panel">
-      <div class="toolbar">
-        <button id="camStartBtn" class="secondary">📷 ক্যামেরা চালু</button>
-        <button id="camStopBtn" class="secondary">⏹️ ক্যামেরা বন্ধ</button>
-        <button id="camSnapBtn" class="secondary">📸 স্ন্যাপশট সেভ</button>
+      <div class="row">
+        <label class="pill">মোড:</label>
+        <select id="learnMode">
+          <option value="auto">স্মার্ট: মেমোরি আগে, না পেলে নেট থেকে শিখবে</option>
+          <option value="net-force">সবসময় নেট থেকে নতুন তথ্য খুঁজে শিখবে</option>
+          <option value="memory-only">শুধু নিজের মেমোরি থেকে উত্তর দেবে</option>
+        </select>
+        <label class="pill"><input type="checkbox" id="autoSpeak" checked /> ভয়েস উত্তর</label>
       </div>
-      <video id="cameraPreview" autoplay playsinline></video>
-      <canvas id="snapCanvas" style="display:none;"></canvas>
-    </div>
 
-    <div class="panel">
-      <div id="chatLog"></div>
-      <div style="display:flex; gap:8px; margin-top:10px;">
-        <input type="text" id="promptInput" placeholder="প্রশ্ন বা নতুন মেমোরি লিখুন..." />
-        <button id="sendBtn">পাঠান</button>
+      <div class="row">
+        <button id="micStartBtn">🎤 ভয়েস ইনপুট</button>
+        <button id="speakBtn" class="sec">🔊 উত্তর শুনুন</button>
+        <button id="animBtn" class="sec">✨ 3D: Pulse</button>
+        <button id="lockBtn" class="sec">🔒 লক</button>
       </div>
     </div>
 
-    <div class="panel toolbar">
-      <button id="backupBtn" class="secondary">💾 ব্যাকআপ ডাউনলোড</button>
-      <button id="restoreTriggerBtn" class="secondary">📂 রিস্টোর JSON</button>
-      <input type="file" id="restoreFileInput" accept="application/json" style="display:none;" />
-      <button id="resetBtn" class="danger">🗑️ রিসেট করুন</button>
+    <!-- প্রশ্ন / নেট সার্চ / সরাসরি শেখানো -->
+    <div class="panel">
+      <div id="chatBox"></div>
+      <div class="row">
+        <input type="text" id="mainInput" placeholder="যেকোনো প্রশ্ন করুন বা নেট থেকে শিখতে বলুন..." />
+        <button id="askBtn">জিজ্ঞেস / শিখুন</button>
+      </div>
+      <div class="row">
+        <input type="text" id="teachQ" placeholder="সরাসরি শেখান: প্রশ্ন / বিষয়..." />
+        <input type="text" id="teachA" placeholder="সরাসরি শেখান: উত্তর..." />
+        <button id="teachSaveBtn" class="ok">🧠 মেমোরিতে সেভ</button>
+      </div>
+    </div>
+
+    <!-- ক্যামেরা অপশন -->
+    <div class="panel">
+      <div class="row">
+        <button id="camOpenBtn" class="sec">📷 ক্যামেরা চালু</button>
+        <button id="camCloseBtn" class="sec">⏹️ ক্যামেরা বন্ধ</button>
+        <button id="camShotBtn" class="sec">📸 স্ন্যাপশট</button>
+      </div>
+      <video id="camVideo" autoplay playsinline></video>
+      <canvas id="camShotCanvas" style="display:none;"></canvas>
+    </div>
+
+    <!-- মেমোরি ম্যানেজমেন্ট, ব্যাকআপ ও রিসেট -->
+    <div class="panel">
+      <div class="row">
+        <button id="showMemBtn" class="sec">📚 সেভ করা মেমোরি দেখুন</button>
+        <button id="exportJsonBtn" class="sec">💾 ব্যাকআপ JSON</button>
+        <button id="importJsonBtn" class="sec">📂 রিস্টোর JSON</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none;" />
+        <button id="wipeBtn" class="danger">🗑️ রিসেট</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEYS = {
-      MEMORY: "memo3d_qa_memory_v1",
-      PASS: "memo3d_lock_pass_v1",
-      SNAPS: "memo3d_camera_snaps_v1"
+    const DB = {
+      MEM: "ai_net_learner_memory_v2",
+      PASS: "ai_net_learner_pass_v2",
+      SNAPS: "ai_net_learner_snaps_v2"
     };
 
-    let lastAiReply = "নমস্কার, আমি আপনার থ্রিডি এআই মেমো।";
-    let animMode = 0;
-    let cameraStream = null;
+    let lastReply = "স্বাগতম! আমি নেট থেকে শিখতে এবং মেমোরিতে রাখতে পারি।";
+    let animIdx = 0;
+    let streamRef = null;
 
-    const statusText = document.getElementById("statusText");
-    const chatLog = document.getElementById("chatLog");
+    const statusEl = document.getElementById("liveStatus");
+    const memCounterEl = document.getElementById("memCounter");
+    const chatBox = document.getElementById("chatBox");
 
-    function setStatus(msg) {
-      statusText.textContent = msg;
+    function setStatus(t) { statusEl.textContent = t; }
+
+    function loadDB() {
+      try { return JSON.parse(localStorage.getItem(DB.MEM) || "{}"); }
+      catch { return {}; }
     }
 
-    function appendMsg(text, sender = "ai") {
-      const div = document.createElement("div");
-      div.className = `msg ${sender}`;
-      div.textContent = text;
-      chatLog.appendChild(div);
-      chatLog.scrollTop = chatLog.scrollHeight;
+    function saveDB(obj) {
+      localStorage.setItem(DB.MEM, JSON.stringify(obj));
+      updateCounter();
     }
 
-    // পাসওয়ার্ড লক
+    function updateCounter() {
+      const count = Object.keys(loadDB()).length;
+      memCounterEl.textContent = `মেমোরি: ${count}টি তথ্য`;
+    }
+    updateCounter();
+
+    function addBubble(text, role = "ai", tag = "") {
+      const box = document.createElement("div");
+      box.className = `bubble ${role}`;
+      box.textContent = text;
+      if (tag) {
+        const m = document.createElement("div");
+        m.className = "meta";
+        m.textContent = tag;
+        box.appendChild(m);
+      }
+      chatBox.appendChild(box);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // লক সিস্টেম
     const lockScreen = document.getElementById("lockScreen");
-    const lockTitle = document.getElementById("lockTitle");
-    const lockHint = document.getElementById("lockHint");
-    const lockInput = document.getElementById("lockInput");
-    const lockMsg = document.getElementById("lockMsg");
+    const lockHeading = document.getElementById("lockHeading");
+    const lockSub = document.getElementById("lockSub");
+    const passInput = document.getElementById("passInput");
+    const passErr = document.getElementById("passErr");
 
-    function initLockScreen() {
-      const savedPass = localStorage.getItem(STORAGE_KEYS.PASS);
+    function openLock() {
+      const saved = localStorage.getItem(DB.PASS);
       lockScreen.style.display = "flex";
-      lockInput.value = "";
-      lockMsg.textContent = "";
-      if (!savedPass) {
-        lockTitle.textContent = "নতুন পাসওয়ার্ড সেট করুন";
-        lockHint.textContent = "অ্যাপ সুরক্ষিত রাখতে একটি পাসওয়ার্ড তৈরি করুন";
-        document.getElementById("unlockBtn").textContent = "সেট ও প্রবেশ করুন";
+      passInput.value = "";
+      passErr.textContent = "";
+      if (!saved) {
+        lockHeading.textContent = "নতুন পাসওয়ার্ড সেট করুন";
+        lockSub.textContent = "অ্যাপ লক করতে পাসওয়ার্ড তৈরি করুন";
+        document.getElementById("passBtn").textContent = "সেট করুন";
       } else {
-        lockTitle.textContent = "অ্যাপ লক করা আছে";
-        lockHint.textContent = "আপনার সেট করা পাসওয়ার্ড লিখুন";
-        document.getElementById("unlockBtn").textContent = "আনলক করুন";
+        lockHeading.textContent = "অ্যাপ লক করা আছে";
+        lockSub.textContent = "পাসওয়ার্ড দিয়ে আনলক করুন";
+        document.getElementById("passBtn").textContent = "আনলক করুন";
       }
     }
 
-    document.getElementById("unlockBtn").addEventListener("click", () => {
-      const val = lockInput.value.trim();
+    document.getElementById("passBtn").addEventListener("click", () => {
+      const val = passInput.value.trim();
       if (val.length < 3) {
-        lockMsg.textContent = "অন্তত ৩ অক্ষরের পাসওয়ার্ড দিন।";
+        passErr.textContent = "অন্তত ৩ অক্ষরের পাসওয়ার্ড দিন।";
         return;
       }
-      const savedPass = localStorage.getItem(STORAGE_KEYS.PASS);
-      if (!savedPass) {
-        localStorage.setItem(STORAGE_KEYS.PASS, val);
-        lockScreen.style.display = "none";
-        setStatus("পাসওয়ার্ড সেট হয়েছে");
-      } else if (val === savedPass) {
-        lockScreen.style.display = "none";
-        setStatus("আনলক সফল");
-      } else {
-        lockMsg.textContent = "ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।";
-      }
-    });
-
-    document.getElementById("lockNowBtn").addEventListener("click", initLockScreen);
-    initLockScreen();
-
-    // 3D মডেল ও অ্যানিমেশন
-    const canvas3d = document.getElementById("canvas3d");
-    const scene = new THREE.Scene();
-    const camera3d = new THREE.PerspectiveCamera(60, (canvas3d.clientWidth || 320) / 240, 0.1, 1000);
-    const renderer3d = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true });
-    renderer3d.setSize(canvas3d.clientWidth || 320, 240);
-
-    const coreMesh = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.35, 1),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
-    );
-    scene.add(coreMesh);
-
-    const ringMesh = new THREE.Mesh(
-      new THREE.TorusGeometry(1.9, 0.04, 12, 48),
-      new THREE.MeshBasicMaterial({ color: 0x818cf8 })
-    );
-    scene.add(ringMesh);
-    camera3d.position.z = 4;
-
-    const animModes = ["Pulse", "Spin Fast", "Wave"];
-    document.getElementById("animModeBtn").addEventListener("click", () => {
-      animMode = (animMode + 1) % animModes.length;
-      document.getElementById("animModeBtn").textContent = `✨ 3D অ্যানিমেশন: ${animModes[animMode]}`;
-    });
-
-    let clockT = 0;
-    function animate3D() {
-      requestAnimationFrame(animate3D);
-      clockT += 0.03;
-
-      if (animMode === 0) {
-        const s = 1 + Math.sin(clockT * 2) * 0.12;
-        coreMesh.scale.set(s, s, s);
-        coreMesh.rotation.y += 0.012;
-        ringMesh.rotation.x += 0.01;
-      } else if (animMode === 1) {
-        coreMesh.scale.set(1, 1, 1);
-        coreMesh.rotation.x += 0.045;
-        coreMesh.rotation.y += 0.05;
-        ringMesh.rotation.y -= 0.04;
-      } else {
-        coreMesh.position.y = Math.sin(clockT * 2.5) * 0.25;
-        ringMesh.position.y = Math.cos(clockT * 2.5) * 0.2;
-        coreMesh.rotation.z += 0.02;
-      }
-      renderer3d.render(scene, camera3d);
-    }
-    animate3D();
-
-    // বাংলা TTS
-    function speakBangla(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const bnVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("bn"));
-      utter.lang = bnVoice ? bnVoice.lang : "bn-BD";
-      if (bnVoice) utter.voice = bnVoice;
-      utter.rate = 0.98;
-      window.speechSynthesis.speak(utter);
-    }
-
-    document.getElementById("speakLastBtn").addEventListener("click", () => {
-      speakBangla(lastAiReply);
-    });
-
-    // ভয়েস ইনপুট
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    if (SpeechRec) {
-      recognition = new SpeechRec();
-      recognition.lang = "bn-BD";
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => setStatus("শুনছি... কথা বলুন");
-      recognition.onresult = (e) => {
-        const spoken = e.results[0][0].transcript;
-        document.getElementById("promptInput").value = spoken;
-        handleQuery(spoken);
-      };
-      recognition.onerror = (e) => {
-        setStatus(`ভয়েস ত্রুটি: ${e.error}`);
-        appendMsg(`ভয়েস ইনপুট সমস্যা (${e.error})। পারমিশন ও ইন্টারনেট চেক করুন।`, "ai");
-      };
-      recognition.onend = () => {
-        if (statusText.textContent.startsWith("শুনছি")) setStatus("প্রস্তুত");
-      };
-    }
-
-    document.getElementById("micBtn").addEventListener("click", async () => {
-      if (!recognition) {
-        appendMsg("এই ব্রাউজার বা WebView-তে SpeechRecognition সাপোর্ট করছে না।", "ai");
-        return;
-      }
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          stream.getTracks().forEach(t => t.stop());
-        } catch (err) {
-          setStatus("মাইক্রোফোন পারমিশন প্রয়োজন");
-          appendMsg("মাইক্রোফোন অ্যাক্সেস পাওয়া যায়নি। অ্যাপ পারমিশন চেক করুন।", "ai");
-          return;
-        }
-      }
-      try {
-        recognition.start();
-      } catch (_) {
-        recognition.stop();
-        setTimeout(() => recognition.start(), 200);
-      }
-    });
-
-    // মেমোরি ও চ্যাট
-    function getMemory() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.MEMORY) || "{}");
-      } catch {
-        return {};
-      }
-    }
-
-    function saveMemory(mem) {
-      localStorage.setItem(STORAGE_KEYS.MEMORY, JSON.stringify(mem));
-    }
-
-    function handleQuery(rawText) {
-      const q = rawText.trim();
-      if (!q) return;
-      appendMsg(q, "user");
-
-      const mem = getMemory();
-      const key = q.toLowerCase();
-      let reply = "";
-
-      if (mem[key]) {
-        reply = mem[key];
-      } else {
-        reply = `"${q}" বিষয়টি মেমোরিতে সেভ করা হলো।`;
-        mem[key] = reply;
-        saveMemory(mem);
-      }
-
-      lastAiReply = reply;
-      appendMsg(reply, "ai");
-      speakBangla(reply);
-    }
-
-    document.getElementById("sendBtn").addEventListener("click", () => {
-      const inp = document.getElementById("promptInput");
-      handleQuery(inp.value);
-      inp.value = "";
-    });
-
-    // ক্যামেরা
-    const videoEl = document.getElementById("cameraPreview");
-    const snapCanvas = document.getElementById("snapCanvas");
-
-    document.getElementById("camStartBtn").addEventListener("click", async () => {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        appendMsg("ক্যামেরা API সাপোর্ট করছে না।", "ai");
-        return;
-      }
-      try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-          audio: false
-        });
-        videoEl.srcObject = cameraStream;
-        videoEl.style.display = "block";
-        setStatus("ক্যামেরা চালু");
-      } catch (err) {
-        setStatus("ক্যামেরা পারমিশন ব্লকড");
-        appendMsg(`ক্যামেরা চালু করা যায়নি: ${err.message}`, "ai");
-      }
-    });
-
-    document.getElementById("camStopBtn").addEventListener("click", () => {
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        cameraStream = null;
-      }
-      videoEl.style.display = "none";
-      setStatus("ক্যামেরা বন্ধ");
-    });
-
-    document.getElementById("camSnapBtn").addEventListener("click", () => {
-      if (!cameraStream || !videoEl.videoWidth) {
-        appendMsg("আগে ক্যামেরা চালু করুন।", "ai");
-        return;
-      }
-      snapCanvas.width = videoEl.videoWidth;
-      snapCanvas.height = videoEl.videoHeight;
-      snapCanvas.getContext("2d").drawImage(videoEl, 0, 0);
-      const dataUrl = snapCanvas.toDataURL("image/jpeg", 0.7);
-      const snaps = JSON.parse(localStorage.getItem(STORAGE_KEYS.SNAPS) || "[]");
-      snaps.push({ time: new Date().toISOString(), img: dataUrl });
-      localStorage.setItem(STORAGE_KEYS.SNAPS, JSON.stringify(snaps));
-      setStatus(`স্ন্যাপশট সেভ হয়েছে (${snaps.length})`);
-      appendMsg(`📸 স্ন্যাপশট সেভ হয়েছে। মোট ছবি: ${snaps.length}`, "ai");
-    });
-
-    // ব্যাকআপ, রিস্টোর ও রিসেট
-    document.getElementById("backupBtn").addEventListener("click", () => {
-      const bundle = {
-        exportedAt: new Date().toISOString(),
-        memory: getMemory(),
-        snaps: JSON.parse(localStorage.getItem(STORAGE_KEYS.SNAPS) || "[]")
-      };
-      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `3d-ai-memo-backup-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setStatus("ব্যাকআপ ডাউনলোড হয়েছে");
-    });
-
-    const restoreFileInput = document.getElementById("restoreFileInput");
-    document.getElementById("restoreTriggerBtn").addEventListener("click", () => {
-      restoreFileInput.click();
-    });
-
-    restoreFileInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          if (data.memory) saveMemory(data.memory);
-          if (data.snaps) localStorage.setItem(STORAGE_KEYS.SNAPS, JSON.stringify(data.snaps));
-          setStatus("ব্যাকআপ রিস্টোর সম্পন্ন");
-          appendMsg("✅ ব্যাকআপ ডেটা রিস্টোর হয়েছে।", "ai");
-        } catch {
-          appendMsg("❌ ভুল JSON ব্যাকআপ ফাইল।", "ai");
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      if (!confirm("সব মেমোরি, স্ন্যাপশট ও পাসওয়ার্ড রিসেট করতে চান?")) return;
-      localStorage.removeItem(STORAGE_KEYS.MEMORY);
-      localStorage.removeItem(STORAGE_KEYS.SNAPS);
-      localStorage.removeItem(STORAGE_KEYS.PASS);
-      chatLog.innerHTML = "";
-      setStatus("রিসেট সম্পন্ন");
-      initLockScreen();
-    });
-  </script>
-</body>
-</html>
+      const saved = localStorage.getItem(DB.PASS);
+      if (!saved) {
+        localStorage.setItem(DB.PASS, val);
+        lockScreen.style.display = "
