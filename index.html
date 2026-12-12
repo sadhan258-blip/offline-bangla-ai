@@ -3,277 +3,346 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D AI Memo — Full Live Studio</title>
+  <title>3D AI Head Memo — Glowing Studio</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      background: #060b16;
-      color: #f1f5f9;
-      min-height: 100vh;
-      overflow-x: hidden;
-      overflow-y: auto;
+      padding: 8px;
+      background: #050914;
+      color: #f8fafc;
+      font-size: 13px;
     }
-    .page {
-      max-width: 720px;
+    .app {
+      max-width: 680px;
       margin: 0 auto;
-      padding: 12px;
     }
     .card {
-      background: #0f172a;
+      background: #0d1526;
       border: 1px solid #1e293b;
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
     }
-    .top-bar {
+    .top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      font-weight: 700;
       flex-wrap: wrap;
     }
-    .status-pill {
-      font-size: 12px;
-      padding: 4px 10px;
+    .pill {
+      font-size: 11px;
+      padding: 2px 8px;
       border-radius: 999px;
       background: #172554;
       color: #93c5fd;
-      border: 1px solid #1d4ed8;
+      border: 1px solid #2563eb;
     }
-    .muted {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 4px;
-    }
-    .err-text {
-      font-size: 12px;
-      color: #fca5a5;
-      margin-top: 6px;
-      word-break: break-word;
-    }
-    #stage3d {
+    .glow-stage {
+      position: relative;
       width: 100%;
-      height: 210px;
+      height: 175px;
       border-radius: 12px;
-      background: radial-gradient(circle at center, #1b315c 0%, #070c18 75%);
-      border: 1px solid #24365c;
-      display: block;
-      margin-bottom: 12px;
+      background: radial-gradient(circle at center, #2563eb 0%, #1e1b4b 42%, #060a14 82%);
+      border: 1px solid #3b82f6;
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.28), inset 0 0 22px rgba(168, 85, 247, 0.22);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .btn-grid {
+    #headCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #emojiFallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .emoji-orb {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #a855f7, #f472b6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      box-shadow: 0 0 26px rgba(168, 85, 247, 0.65);
+    }
+    .bobbing {
+      animation: orbBounce 0.32s infinite alternate ease-in-out;
+    }
+    @keyframes orbBounce {
+      0% { transform: translateY(0) rotate(-5deg) scale(1); }
+      100% { transform: translateY(-7px) rotate(5deg) scale(1.07); }
+    }
+    .switches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 7px;
+    }
+    .sw-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #070c18;
+      border: 1px solid #24324a;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .sw-label input {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: #22c55e;
+      cursor: pointer;
+    }
+    .row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .grid4 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 8px;
+      gap: 6px;
+      margin-top: 6px;
     }
-    @media (min-width: 560px) {
-      .btn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (min-width: 540px) {
+      .grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     input, select, button {
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid #334155;
-      padding: 10px 12px;
-      font-size: 14px;
+      padding: 8px 10px;
+      font-size: 12.5px;
     }
     input, select {
       background: #070c18;
-      color: #f8fafc;
-      width: 100%;
-      margin-top: 8px;
+      color: #ffffff;
+      flex: 1;
+      min-width: 115px;
     }
     button {
-      background: #2563eb;
-      color: #ffffff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.sec { background: #1e293b; color: #e2e8f0; }
-    button.ok { background: #0f766e; color: #ffffff; }
-    button.danger { background: #b91c1c; color: #ffffff; }
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      font-size: 13px;
-      color: #cbd5e1;
-    }
-    .toggle-row input[type="checkbox"] {
-      width: auto;
-      margin: 0;
-    }
-    #chatLog {
-      max-height: 260px;
-      overflow-y: auto;
-      margin-top: 8px;
-    }
-    .bubble {
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 14px;
-      line-height: 1.5;
-      margin-bottom: 8px;
-      white-space: pre-line;
-    }
-    .bubble.user {
-      background: #1d4ed8;
-      color: #ffffff;
-    }
-    .bubble.ai {
       background: #1e293b;
       color: #f1f5f9;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    video#camVideo {
+    button:active {
+      transform: scale(0.96);
+    }
+    button.primary {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    button.green {
+      background: #0f766e;
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
+    button.red {
+      background: #b91c1c;
+      border-color: #f87171;
+      color: #ffffff;
+    }
+    button.btn-lit {
+      background: #059669 !important;
+      border-color: #6ee7b7 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
+    }
+    #ansBox {
+      background: #070c18;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      min-height: 78px;
+      max-height: 195px;
+      overflow-y: auto;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+    video {
       width: 100%;
-      max-height: 210px;
-      border-radius: 10px;
-      background: #000000;
+      max-height: 155px;
+      border-radius: 8px;
+      background: #000;
       display: none;
-      margin-top: 8px;
+      margin-top: 6px;
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <!-- হেডার ও মেমোরি স্ট্যাটাস -->
+  <div class="app">
+    <!-- হেডার ও সুইচ -->
     <div class="card">
-      <div class="top-bar">
-        <div>
-          <strong style="font-size:16px;">3D AI Memo — Live</strong>
-          <div id="memCount" class="muted">মেমোরি: ০টি তথ্য সেভ আছে</div>
+      <div class="top">
+        <span>✨ 3D AI Head Memo</span>
+        <span id="memBadge" class="pill">মেমোরি: ০</span>
+        <span id="stBadge" class="pill">প্রস্তুত</span>
+      </div>
+
+      <div class="switches">
+        <label class="sw-label"><input type="checkbox" id="swAutoSpeak" checked /> অটো ভয়েস</label>
+        <label class="sw-label"><input type="checkbox" id="swAutoSave" checked /> অটো সেভ</label>
+        <label class="sw-label"><input type="checkbox" id="swGlow" checked /> ঝলমলে 3D</label>
+      </div>
+
+      <div class="row">
+        <select id="modeSel">
+          <option value="smart">মেমোরি আগে → না পেলে নেট থেকে শিখবে</option>
+          <option value="net">সবসময় নেট থেকে নতুন করে খুঁজবে</option>
+          <option value="mem">শুধু মেমোরি থেকে উত্তর দেবে</option>
+        </select>
+        <button id="moodBtn" onclick="cycleMood(this)">🤖 ভাব: Smart</button>
+      </div>
+    </div>
+
+    <!-- ঝলমলে 3D ইমোজি মাথা -->
+    <div class="card" style="padding:7px;">
+      <div class="glow-stage" id="glowStage">
+        <canvas id="headCanvas"></canvas>
+        <div id="emojiFallback">
+          <div class="emoji-orb" id="fallbackOrb">🤖</div>
+          <span class="pill">3D AI Emoji</span>
         </div>
-        <span id="statusBadge" class="status-pill">প্রস্তুত</span>
-      </div>
-      <div id="errDisplay" class="err-text"></div>
-    </div>
-
-    <!-- 3D ক্যানভাস -->
-    <canvas id="stage3d"></canvas>
-
-    <!-- ভয়েস, অডিও ও 3D কন্ট্রোল -->
-    <div class="card">
-      <strong>ভয়েস, অডিও ও 3D কন্ট্রোল</strong>
-      <div class="btn-grid">
-        <button id="voiceInBtn">🎤 ভয়েস ইনপুট</button>
-        <button id="voiceOutBtn" class="sec">🔊 উত্তর শুনুন</button>
-        <button id="animCycleBtn" class="sec">✨ 3D: Pulse</button>
-      </div>
-      <label class="toggle-row">
-        <input id="autoSpeakToggle" type="checkbox" checked />
-        উত্তর এলে নিজে থেকে বাংলায় পড়ে শোনাবে
-      </label>
-      <select id="learnModeSelect">
-        <option value="smart">মেমোরি আগে → না পেলে নেট থেকে শিখবে</option>
-        <option value="net">সবসময় নেট থেকে নতুন তথ্য খুঁজে শিখবে</option>
-        <option value="mem">শুধু নিজের মেমোরি থেকে উত্তর দেবে</option>
-      </select>
-    </div>
-
-    <!-- প্রশ্ন করা ও নেট থেকে শেখা -->
-    <div class="card">
-      <strong>প্রশ্ন করুন (নেট থেকে শিখবে ও মেমোরিতে রাখবে)</strong>
-      <div id="chatLog"></div>
-      <input id="questionInput" type="text" placeholder="প্রশ্ন বা বিষয় লিখুন (যেমন: সূর্য, বাংলাদেশ)..." />
-      <div class="btn-grid">
-        <button id="askSubmitBtn">পাঠান</button>
       </div>
     </div>
 
-    <!-- ক্যামেরা ও স্ন্যাপশট -->
+    <!-- প্রশ্ন ও উত্তর -->
     <div class="card">
-      <strong>ক্যামেরা ও স্ন্যাপশট</strong>
-      <div class="btn-grid">
-        <button id="camOpenBtn" class="sec">📷 ক্যামেরা চালু</button>
-        <button id="camCloseBtn" class="sec">⏹️ ক্যামেরা বন্ধ</button>
-        <button id="camShotBtn" class="sec">📸 স্ন্যাপশট সেভ</button>
+      <div class="row">
+        <input id="askInp" type="text" placeholder="যেকোনো প্রশ্ন লিখুন বা ভয়েসে বলুন..." onkeydown="if(event.key==='Enter') doAsk(null, document.getElementById('sendBtn'))" />
+        <button id="sendBtn" class="primary" onclick="doAsk(null, this)">পাঠান</button>
       </div>
-      <video id="camVideo" autoplay playsinline></video>
-      <canvas id="snapCanvas" style="display:none;"></canvas>
+      <div class="grid4">
+        <button onclick="doVoice(this)">🎤 ভয়েস</button>
+        <button onclick="doSpeak(null, this)">🔊 শুনুন</button>
+        <button onclick="doShowMem(this)">📚 মেমোরি</button>
+        <button onclick="doClearLog(this)">🧹 লগ সাফ</button>
+      </div>
+      <div id="ansBox">প্রশ্ন লিখুন বা ভয়েসে বলুন—ঝলমলে 3D মাথা নড়ে সাড়া দেবে এবং নেট বা মেমোরি থেকে উত্তর দেবে।</div>
     </div>
 
-    <!-- নিজে শেখানো ও ব্যাকআপ/রিস্টোর/রিসেট -->
+    <!-- নিজে শেখান, মেমোরি টুলস ও ক্যামেরা -->
     <div class="card">
-      <strong>সরাসরি শেখান ও মেমোরি ব্যাকআপ</strong>
-      <input id="teachSubject" type="text" placeholder="নিজে শেখান: প্রশ্ন বা বিষয়" />
-      <input id="teachAnswer" type="text" placeholder="নিজে শেখান: উত্তর" />
-      <div class="btn-grid">
-        <button id="teachSaveBtn" class="ok">🧠 মেমোরিতে সেভ</button>
-        <button id="showMemBtn" class="sec">📚 মেমোরি দেখুন</button>
-        <button id="exportBtn" class="sec">💾 ব্যাকআপ JSON</button>
-        <button id="importBtn" class="sec">📂 রিস্টোর JSON</button>
-        <button id="resetBtn" class="danger">🗑️ রিসেট করুন</button>
+      <div class="row">
+        <input id="tQ" type="text" placeholder="শেখান: প্রশ্ন/বিষয়" />
+        <input id="tA" type="text" placeholder="শেখান: উত্তর" />
+        <button class="green" onclick="doTeach(this)">সেভ</button>
       </div>
-      <input id="importFile" type="file" accept="application/json" style="display:none;" />
+
+      <div class="grid4">
+        <button onclick="doBackup(this)">💾 ব্যাকআপ</button>
+        <button onclick="triggerRestore(this)">📂 রিস্টোর</button>
+        <button onclick="doQuickCalc(this)">🧮 হিসাব</button>
+        <button class="red" onclick="doReset(this)">🗑️ রিসেট</button>
+      </div>
+      <input id="rInp" type="file" accept="application/json" style="display:none;" onchange="doRestore(event)" />
+
+      <div class="grid3">
+        <button onclick="camStart(this)">📷 ক্যামেরা</button>
+        <button onclick="camStop(this)">⏹️ বন্ধ</button>
+        <button onclick="camSnap(this)">📸 ছবি</button>
+      </div>
+      <video id="vid" autoplay playsinline></video>
+      <canvas id="cv" style="display:none;"></canvas>
     </div>
   </div>
 
   <script>
-    const errDisplay = document.getElementById("errDisplay");
-    window.onerror = function(msg, src, line) {
-      errDisplay.textContent = "ত্রুটি: " + msg + " (লাইন " + line + ")";
-    };
+    const MEM_KEY = "ai_head_glow_memo_v1";
+    let lastSpeak = "আমি প্রস্তুত।";
+    let streamObj = null;
+    let isTalking = false;
+    let moodIdx = 0; // 0: Smart, 1: Happy, 2: Wave, 3: Disco
 
-    const STORE = {
-      MEM: "ai_memo_full_live_mem_v1",
-      SNAPS: "ai_memo_full_live_snaps_v1"
-    };
-
-    let memoryMap = {};
-    let latestReply = "নমস্কার, আমি প্রস্তুত। আপনি প্রশ্ন করলে নেট বা মেমোরি থেকে উত্তর দেব।";
-    let animIndex = 0;
-    let mediaStream = null;
-
-    function setBadge(text) {
-      document.getElementById("statusBadge").textContent = text;
+    function flashBtn(btn) {
+      if (!btn) return;
+      document.querySelectorAll("button.btn-lit").forEach(b => b.classList.remove("btn-lit"));
+      btn.classList.add("btn-lit");
+      setTimeout(() => btn.classList.remove("btn-lit"), 900);
     }
 
-    function refreshMemCount() {
-      const total = Object.keys(memoryMap).length;
-      document.getElementById("memCount").textContent = "মেমোরি: " + total + "টি তথ্য সেভ আছে";
+    function st(t) {
+      document.getElementById("stBadge").textContent = t;
     }
 
-    function loadMemory() {
-      try {
-        const raw = localStorage.getItem(STORE.MEM);
-        memoryMap = raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        memoryMap = {};
-        errDisplay.textContent = "localStorage অ্যাক্সেসে সীমাবদ্ধতা রয়েছে।";
+    function setHeadTalking(active) {
+      isTalking = !!active;
+      const orb = document.getElementById("fallbackOrb");
+      if (orb) {
+        if (isTalking) orb.classList.add("bobbing");
+        else orb.classList.remove("bobbing");
       }
-      refreshMemCount();
     }
 
-    function saveMemory() {
+    const moods = ["Smart", "Happy", "Wave", "Disco"];
+    const moodEmojis = ["🤖", "😄", "🥳", "🤩"];
+    function cycleMood(btn) {
+      flashBtn(btn);
+      moodIdx = (moodIdx + 1) % moods.length;
+      document.getElementById("moodBtn").textContent = "🤖 ভাব: " + moods[moodIdx];
+      const orb = document.getElementById("fallbackOrb");
+      if (orb) orb.textContent = moodEmojis[moodIdx];
+      st("ভাব: " + moods[moodIdx]);
+    }
+
+    document.getElementById("swGlow").addEventListener("change", function() {
+      const stage = document.getElementById("glowStage");
+      stage.style.boxShadow = this.checked
+        ? "0 0 24px rgba(59, 130, 246, 0.28), inset 0 0 22px rgba(168, 85, 247, 0.22)"
+        : "none";
+    });
+
+    // ঝলমলে 3D ইমোজি/হেড
+    (function initGlowingHead() {
+      const canvas = document.getElementById("headCanvas");
+      const fallback = document.getElementById("emojiFallback");
       try {
-        localStorage.setItem(STORE.MEM, JSON.stringify(memoryMap));
-      } catch (e) {
-        errDisplay.textContent = "মেমোরি সেভ করতে সমস্যা হয়েছে।";
-      }
-      refreshMemCount();
-    }
+        if (!window.THREE) throw new Error("No THREE");
+        const w = canvas.clientWidth || 320;
+        const h = canvas.clientHeight || 175;
+        const scene = new THREE.Scene();
+        const cam = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        renderer.setSize(w, h);
 
-    loadMemory();
+        const headGroup = new THREE.Group();
 
-    function appendBubble(text, role) {
-      const log = document.getElementById("chatLog");
-      const item = document.createElement("div");
-      item.className = "bubble " + (role === "user" ? "user" : "ai");
-      item.textContent = text;
-      log.appendChild(item);
-      log.scrollTop = log.scrollHeight;
-    }
+        const headSphere = new THREE.Mesh(
+          new THREE.SphereGeometry(1.05, 24, 20),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
+        );
+        const innerCore = new THREE.Mesh(
+          new THREE.SphereGeometry(0.72, 16, 16),
+          new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true })
+        );
+        headGroup.add(headSphere, innerCore);
 
-    // ভয়েস আউটপুট (বাংলা TTS)
-    function speakReply(text, forceSpeak = false) {
-      try {
-        if (!forceSpeak && !document.getElementById("autoSpeakToggle").checked) return;
-        if (!("speechSynthesis" in window) || !text) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const bn = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("bn"));
-        utter.lang = bn ? bn.lang : "bn-BD";
-        if (bn) utter.voice = bn
+        const eyeGeo = new THREE.SphereGeometry(0.13, 12, 12);
+        const leftEye = new THREE.Mesh(eyeGeo, new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        const rightEye = new THREE.Mesh(eyeGeo, new THREE.MeshBasicMaterial
