@@ -1,897 +1,490 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>মেমো 3D AI • অফলাইন বাংলা ব্রেন</title>
-<style>
-  :root {
-    --bg-main: #070b19;
-    --bg-card: #111831;
-    --bg-card-2: #172142;
-    --border: #263466;
-    --accent: #38bdf8;
-    --accent-2: #818cf8;
-    --user-bubble: linear-gradient(135deg, #0ea5e9, #3b82f6);
-    --text-main: #f1f5f9;
-    --text-muted: #94a3b8;
-    --success: #22c55e;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  }
-
-  body {
-    background: var(--bg-main);
-    color: var(--text-main);
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  /* Top Header */
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    background: #0d1326;
-    border-bottom: 1px solid var(--border);
-    gap: 8px;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .brain-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #f472b6, #6366f1);
-    display: grid;
-    place-items: center;
-    font-size: 18px;
-    box-shadow: 0 0 12px rgba(99, 102, 241, 0.5);
-  }
-
-  .brand-title {
-    font-weight: 700;
-    font-size: 14px;
-  }
-
-  .badge-3d {
-    background: #1e2952;
-    color: #7dd3fc;
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 6px;
-    border: 1px solid #334685;
-  }
-
-  .status-pill {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: #112926;
-    border: 1px solid #1f4d45;
-    color: #4ade80;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-  }
-
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #22c55e;
-  }
-
-  .top-actions {
-    display: flex;
-    gap: 6px;
-  }
-
-  .icon-btn {
-    background: #192242;
-    border: 1px solid var(--border);
-    color: var(--text-main);
-    padding: 6px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    cursor: pointer;
-  }
-
-  /* 3D Avatar Stage */
-  .stage {
-    position: relative;
-    height: 185px;
-    background: radial-gradient(circle at center, #16224a 0%, #070b19 75%);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    user-select: none;
-  }
-
-  .stars {
-    position: absolute;
-    inset: 0;
-    background-image:
-      radial-gradient(1px 1px at 20% 30%, #fff, transparent),
-      radial-gradient(1px 1px at 70% 20%, #93c5fd, transparent),
-      radial-gradient(1.5px 1.5px at 40% 75%, #c4b5fd, transparent),
-      radial-gradient(1px 1px at 85% 65%, #fff, transparent),
-      radial-gradient(1px 1px at 15% 80%, #7dd3fc, transparent);
-    opacity: 0.6;
-  }
-
-  .orb-wrapper {
-    position: relative;
-    width: 112px;
-    height: 112px;
-    cursor: grab;
-    transition: transform 0.15s ease-out;
-  }
-
-  .orb {
-    width: 100%;
-    height: 100%;
-    border-radius: 46% 54% 50% 50% / 48% 46% 54% 52%;
-    background: radial-gradient(circle at 35% 30%, #4f46e5, #1e1b4b 75%);
-    border: 2px solid rgba(56, 189, 248, 0.65);
-    box-shadow:
-      0 0 25px rgba(56, 189, 248, 0.35),
-      inset 0 0 20px rgba(168, 85, 247, 0.5);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    animation: floatOrb 4s ease-in-out infinite;
-    position: relative;
-  }
-
-  .orb::after {
-    content: "";
-    position: absolute;
-    width: 136px;
-    height: 36px;
-    border: 2px solid rgba(129, 140, 248, 0.55);
-    border-radius: 50%;
-    transform: rotate(-14deg);
-    pointer-events: none;
-  }
-
-  .eyes {
-    display: flex;
-    gap: 18px;
-    margin-bottom: 8px;
-  }
-
-  .eye {
-    width: 16px;
-    height: 16px;
-    background: #38bdf8;
-    border-radius: 50%;
-    box-shadow: 0 0 10px #38bdf8;
-    animation: blink 4.5s infinite;
-  }
-
-  .smile {
-    width: 24px;
-    height: 12px;
-    border-bottom: 3px solid #38bdf8;
-    border-radius: 0 0 20px 20px;
-  }
-
-  @keyframes floatOrb {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-6px); }
-  }
-
-  @keyframes blink {
-    0%, 94%, 100% { transform: scaleY(1); }
-    97% { transform: scaleY(0.1); }
-  }
-
-  .stage-footer {
-    position: absolute;
-    bottom: 8px;
-    left: 12px;
-    right: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-  }
-
-  .pill-tag {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid var(--border);
-    padding: 4px 10px;
-    border-radius: 999px;
-    color: #cbd5e1;
-  }
-
-  /* Tab Views */
-  .view {
-    display: none;
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .view.active {
-    display: flex;
-  }
-
-  /* Chat Messages */
-  .msg-row {
-    display: flex;
-    flex-direction: column;
-    max-width: 86%;
-  }
-
-  .msg-row.user {
-    align-self: flex-end;
-    align-items: flex-end;
-  }
-
-  .msg-row.ai {
-    align-self: flex-start;
-    align-items: flex-start;
-  }
-
-  .bubble {
-    padding: 11px 14px;
-    border-radius: 16px;
-    font-size: 14px;
-    line-height: 1.55;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  .user .bubble {
-    background: var(--user-bubble);
-    color: #fff;
-    border-bottom-right-radius: 4px;
-  }
-
-  .ai .bubble {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    color: var(--text-main);
-    border-bottom-left-radius: 4px;
-  }
-
-  .meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-top: 6px;
-    padding-top: 6px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 11px;
-    color: #60a5fa;
-  }
-
-  .copy-mini {
-    background: #1e293b;
-    color: #e2e8f0;
-    border: 1px solid #334155;
-    border-radius: 6px;
-    padding: 2px 8px;
-    font-size: 11px;
-    cursor: pointer;
-  }
-
-  /* Forms & Cards */
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .card h3 {
-    font-size: 15px;
-    color: #7dd3fc;
-  }
-
-  textarea, input[type="text"] {
-    width: 100%;
-    background: #090e21;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 11px;
-    color: #fff;
-    font-size: 14px;
-    outline: none;
-  }
-
-  textarea:focus, input[type="text"]:focus {
-    border-color: var(--accent);
-  }
-
-  .btn {
-    background: linear-gradient(135deg, #2563eb, #4f46e5);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 11px 14px;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-  }
-
-  .btn-danger {
-    background: #7f1d1d;
-  }
-
-  .btn-secondary {
-    background: #1e293b;
-    border: 1px solid #334155;
-  }
-
-  .mem-item {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .mem-q {
-    font-weight: 600;
-    color: #93c5fd;
-    font-size: 13px;
-    margin-bottom: 4px;
-  }
-
-  .mem-a {
-    font-size: 13px;
-    color: #e2e8f0;
-    line-height: 1.45;
-  }
-
-  /* Input Dock */
-  .input-dock {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    background: #0d1326;
-    border-top: 1px solid var(--border);
-  }
-
-  .mic-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 1px solid var(--border);
-    background: #172042;
-    color: #38bdf8;
-    font-size: 17px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .mic-btn.listening {
-    background: #dc2626;
-    color: #fff;
-  }
-
-  .send-btn {
-    background: #38bdf8;
-    color: #06101f;
-    font-weight: 700;
-    border: none;
-    border-radius: 999px;
-    padding: 10px 16px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  /* Bottom Navigation */
-  .navbar {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    background: #090e21;
-    border-top: 1px solid var(--border);
-    padding: 6px 4px;
-  }
-
-  .nav-item {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    font-size: 11px;
-    padding: 5px 0;
-    cursor: pointer;
-  }
-
-  .nav-item.active {
-    color: #38bdf8;
-    font-weight: 700;
-  }
-
-  .nav-icon {
-    font-size: 17px;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D AI Memo — Offline Bangla AI</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: #0b1020;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: #070b16;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      background: #131b31;
+      border: 1px solid #283558;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+    .app-wrap {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #canvas3d {
+      width: 100%;
+      height: 240px;
+      border-radius: 14px;
+      background: radial-gradient(circle at center, #1b2a4a 0%, #090d1a 100%);
+      border: 1px solid #253356;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button, input {
+      border-radius: 10px;
+      border: 1px solid #33446e;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.secondary { background: #1e293b; color: #e2e8f0; }
+    button.danger { background: #b91c1c; color: #fff; }
+    input {
+      background: #111827;
+      color: #f8fafc;
+      flex: 1;
+      min-width: 160px;
+    }
+    .panel {
+      background: #121a2f;
+      border: 1px solid #243252;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    #chatLog {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .msg.user { background: #1d4ed8; align-self: flex-end; max-width: 85%; }
+    .msg.ai { background: #1e293b; align-self: flex-start; max-width: 85%; }
+    video#cameraPreview {
+      width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      background: #000;
+      display: none;
+      margin-top: 8px;
+    }
+    .status { font-size: 12px; color: #94a3b8; }
+  </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <div class="topbar">
-    <div class="brand">
-      <div class="brain-icon">🧠</div>
-      <div>
-        <div class="brand-title">মেমো AI <span class="badge-3d">3D</span></div>
+  <div id="lockScreen">
+    <div class="lock-card">
+      <h3 id="lockTitle">অ্যাপ লক</h3>
+      <p id="lockHint" class="status">পিন/পাসওয়ার্ড দিন</p>
+      <input type="password" id="lockInput" placeholder="পাসওয়ার্ড লিখুন..." />
+      <div style="margin-top:12px; display:flex; gap:8px; justify-content:center;">
+        <button id="unlockBtn">আনলক করুন</button>
+      </div>
+      <p id="lockMsg" class="status" style="color:#f87171; margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <div class="app-wrap">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>3D AI Memo</strong>
+      <span id="statusText" class="status">প্রস্তুত</span>
+    </div>
+
+    <canvas id="canvas3d"></canvas>
+
+    <div class="toolbar">
+      <button id="micBtn">🎤 ভয়েস ইনপুট</button>
+      <button id="speakLastBtn" class="secondary">🔊 সর্বশেষ উত্তর শুনুন</button>
+      <button id="animModeBtn" class="secondary">✨ 3D অ্যানিমেশন: Pulse</button>
+      <button id="lockNowBtn" class="secondary">🔒 লক করুন</button>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <button id="camStartBtn" class="secondary">📷 ক্যামেরা চালু</button>
+        <button id="camStopBtn" class="secondary">⏹️ ক্যামেরা বন্ধ</button>
+        <button id="camSnapBtn" class="secondary">📸 স্ন্যাপশট সেভ</button>
+      </div>
+      <video id="cameraPreview" autoplay playsinline></video>
+      <canvas id="snapCanvas" style="display:none;"></canvas>
+    </div>
+
+    <div class="panel">
+      <div id="chatLog"></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input type="text" id="promptInput" placeholder="প্রশ্ন বা নতুন মেমোরি লিখুন..." />
+        <button id="sendBtn">পাঠান</button>
       </div>
     </div>
-    <div class="status-pill"><span class="dot"></span> অফলাইন রেডি</div>
-    <div class="top-actions">
-      <button class="icon-btn" onclick="toggleVoiceReply()" id="voiceToggle">🔊 ভয়েস: অন</button>
+
+    <div class="panel toolbar">
+      <button id="backupBtn" class="secondary">💾 ব্যাকআপ ডাউনলোড</button>
+      <button id="restoreTriggerBtn" class="secondary">📂 রিস্টোর JSON</button>
+      <input type="file" id="restoreFileInput" accept="application/json" style="display:none;" />
+      <button id="resetBtn" class="danger">🗑️ রিসেট করুন</button>
     </div>
   </div>
 
-  <!-- 3D Interactive Avatar -->
-  <div class="stage">
-    <div class="stars"></div>
-    <div class="orb-wrapper" id="orbWrapper" title="ঘুরিয়ে দেখুন">
-      <div class="orb" id="orb">
-        <div class="eyes">
-          <div class="eye"></div>
-          <div class="eye"></div>
-        </div>
-        <div class="smile"></div>
-      </div>
-    </div>
-    <div class="stage-footer">
-      <span class="pill-tag">🔵 প্রস্তুত আছি বন্ধু • ঘুরিয়ে দেখুন</span>
-      <span class="pill-tag" id="memCounter">মেমোরি: ০টি</span>
-    </div>
-  </div>
+  <script>
+    const STORAGE_KEYS = {
+      MEMORY: "memo3d_qa_memory_v1",
+      PASS: "memo3d_lock_pass_v1",
+      SNAPS: "memo3d_camera_snaps_v1"
+    };
 
-  <!-- VIEW 1: CHAT -->
-  <div class="view active" id="view-chat"></div>
+    let lastAiReply = "নমস্কার, আমি আপনার থ্রিডি এআই মেমো।";
+    let animMode = 0;
+    let cameraStream = null;
 
-  <!-- VIEW 2: TEACH (শেখাও) -->
-  <div class="view" id="view-teach">
-    <div class="card">
-      <h3>💡 একসাথে অনেকগুলো প্রশ্ন-উত্তর শেখান</h3>
-      <p style="font-size:12px; color:#94a3b8;">প্রতি লাইনে একটি করে <b>শেখাও: প্রশ্ন = উত্তর</b> অথবা <b>প্রশ্ন = উত্তর</b> লিখুন:</p>
-      <textarea id="bulkTeachInput" rows="7" placeholder="শেখাও: সূর্যগ্রহণ কখন হয়? = চাঁদ যখন সূর্য ও পৃথিবীর মাঝখানে চলে আসে তখন সূর্যগ্রহণ হয়।&#10;শেখাও: মানুষের শরীরের সবচেয়ে বড় অঙ্গ কোনটি? = ত্বক হলো মানুষের শরীরের সবচেয়ে বড় অঙ্গ।"></textarea>
-      <button class="btn" onclick="handleBulkTeach()">সবগুলো মেমোরিতে সেভ করুন</button>
-    </div>
-  </div>
+    const statusText = document.getElementById("statusText");
+    const chatLog = document.getElementById("chatLog");
 
-  <!-- VIEW 3: BUILD NOTE (বানাও) -->
-  <div class="view" id="view-build">
-    <div class="card">
-      <h3>🛠️ স্মার্ট বাংলা নোট জেনারেটর</h3>
-      <input type="text" id="noteTopic" placeholder="নোটের বিষয় লিখুন (যেমন: আলোর গতি)" />
-      <textarea id="noteDetail" rows="4" placeholder="মূল ধারণা বা নোট লিখুন..."></textarea>
-      <button class="btn" onclick="createSmartNote()">নোট বানিয়ে সেভ করুন</button>
-    </div>
-  </div>
-
-  <!-- VIEW 4: MEMORY VAULT (মেমোরি) -->
-  <div class="view" id="view-memory">
-    <div class="card">
-      <h3>📂 সংরক্ষিত মেমোরি ভল্ট</h3>
-      <input type="text" id="memSearch" placeholder="মেমোরিতে খুঁজুন..." oninput="renderMemoryList()" />
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-secondary" style="flex:1" onclick="exportMemory()">⬇️ ব্যাকআপ নিন</button>
-        <button class="btn btn-danger" style="flex:1" onclick="clearAllMemory()">🗑️ সব মুছুন</button>
-      </div>
-    </div>
-    <div id="memoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
-  </div>
-
-  <!-- VIEW 5: SETTINGS (সেটিংস) -->
-  <div class="view" id="view-settings">
-    <div class="card">
-      <h3>⚙️ অফলাইন ব্রেন সেটিংস</h3>
-      <p style="font-size:13px; color:#cbd5e1; line-height:1.6;">
-        • <b>সার্চ মোড:</b> শুধুমাত্র ১টি সেরা উত্তর (একসাথে একাধিক উত্তর মেশাবে না)।<br>
-        • <b>শেখানোর নিয়ম:</b> চ্যাটে বা 'শেখাও' ট্যাবে লিখুন:<br>
-        <code>শেখাও: প্রশ্ন = উত্তর</code><br>
-        • <b>ডেটা সুরক্ষা:</b> আপনার সব তথ্য আপনার ব্রাউজারের লোকাল মেমোরিতে সংরক্ষিত থাকে।
-      </p>
-      <button class="btn btn-secondary" onclick="loadStarterPack()">✨ প্রাথমিক ১০টি সাধারণ জ্ঞান লোড করুন</button>
-    </div>
-  </div>
-
-  <!-- Input Dock -->
-  <div class="input-dock" id="inputDock">
-    <button class="mic-btn" id="micBtn" onclick="startVoiceInput()" title="ভয়েসে বলুন">🎙️</button>
-    <input type="text" id="chatInput" placeholder="প্রশ্ন করুন বা 'শেখাও: প্রশ্ন = উত্তর' লিখুন..." onkeydown="if(event.key==='Enter') sendChat()" />
-    <button class="send-btn" onclick="sendChat()">পাঠান</button>
-  </div>
-
-  <!-- Bottom Navigation -->
-  <div class="navbar">
-    <button class="nav-item active" onclick="switchTab('chat', this)"><span class="nav-icon">💬</span>চ্যাট</button>
-    <button class="nav-item" onclick="switchTab('teach', this)"><span class="nav-icon">💡</span>শেখাও</button>
-    <button class="nav-item" onclick="switchTab('build', this)"><span class="nav-icon">🛠️</span>বানাও</button>
-    <button class="nav-item" onclick="switchTab('memory', this)"><span class="nav-icon">📁</span>মেমোরি</button>
-    <button class="nav-item" onclick="switchTab('settings', this)"><span class="nav-icon">⚙️</span>সেটিংস</button>
-  </div>
-
-<script>
-  const STORAGE_KEY = "memo_3d_offline_brain_v2";
-  let voiceEnabled = true;
-
-  const starterData = [
-    { q: "সূর্যগ্রহণ কখন হয়?", a: "চাঁদ যখন সূর্য ও পৃথিবীর মাঝখানে চলে আসে তখন সূর্যগ্রহণ হয়।" },
-    { q: "মানুষের শরীরের সবচেয়ে বড় অঙ্গ কোনটি?", a: "ত্বক হলো মানুষের শরীরের সবচেয়ে বড় অঙ্গ।" },
-    { q: "বিশ্বের সবচেয়ে বড় মরুভূমি কোনটি?", a: "বরফাচ্ছাদিত অ্যান্টার্কটিকা হলো আয়তনের দিক থেকে বিশ্বের সবচেয়ে বড় মরুভূমি।" },
-    { q: "পৃথিবীর সবচেয়ে গভীরতম স্থান কোনটি?", a: "প্রশান্ত মহাসাগরের মারিয়ানা ট্রেঞ্চ হলো পৃথিবীর সবচেয়ে গভীরতম স্থান।" },
-    { q: "রক্ত জমাট বাঁধতে কোন ভিটামিন সাহায্য করে?", a: "ভিটামিন কে রক্ত জমাট বাঁধতে সাহায্য করে।" },
-    { q: "সূর্যের আলো থেকে কোন ভিটামিন পাওয়া যায়?", a: "সূর্যের আলো থেকে ত্বকে ভিটামিন ডি তৈরি হয়।" },
-    { q: "কম্পিউটারের জনক কাকে বলা হয়?", a: "চার্লস ব্যাবেজকে কম্পিউটারের জনক বলা হয়।" },
-    { q: "টেলিফোন কে আবিষ্কার করেন?", a: "আলেকজান্ডার গ্রাহাম বেল টেলিফোন আবিষ্কার করেন।" },
-    { q: "পৃথিবীর সবচেয়ে দ্রুতগতির স্থলচর প্রাণী কোনটি?", a: "চিতা হলো পৃথিবীর সবচেয়ে দ্রুতগতির স্থলচর প্রাণী।" },
-    { q: "ব্ল্যাক হোল কী?", a: "মহাকাশের প্রবল মহাকর্ষীয় স্থান, যেখান থেকে আলোও বের হতে পারে না।" }
-  ];
-
-  function getMemory() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(starterData));
-      return [...starterData];
+    function setStatus(msg) {
+      statusText.textContent = msg;
     }
-    try {
-      return JSON.parse(raw);
-    } catch {
-      return [];
+
+    function appendMsg(text, sender = "ai") {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
     }
-  }
 
-  function setMemory(list) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    updateCounter();
-  }
+    // পাসওয়ার্ড লক
+    const lockScreen = document.getElementById("lockScreen");
+    const lockTitle = document.getElementById("lockTitle");
+    const lockHint = document.getElementById("lockHint");
+    const lockInput = document.getElementById("lockInput");
+    const lockMsg = document.getElementById("lockMsg");
 
-  function updateCounter() {
-    const count = getMemory().length;
-    document.getElementById("memCounter").textContent = `মেমোরি: ${count}টি`;
-  }
-
-  function normalizeText(str) {
-    return str
-      .toLowerCase()
-      .replace(/^শেখাও\s*:\s*/i, "")
-      .replace(/[?!।,.:;"'()\-]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  // একটি বা একাধিক লাইন শেখানোর পরিষ্কার পার্সার
-  function parseAndSaveLines(rawText) {
-    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    const memory = getMemory();
-    let savedCount = 0;
-
-    for (const line of lines) {
-      const cleaned = line.replace(/^শেখাও\s*:\s*/i, "").trim();
-      const eqIndex = cleaned.indexOf("=");
-      if (eqIndex === -1) continue;
-
-      const question = cleaned.slice(0, eqIndex).trim();
-      const answer = cleaned.slice(eqIndex + 1).trim();
-      if (!question || !answer) continue;
-
-      const normQ = normalizeText(question);
-      const existingIdx = memory.findIndex(item => normalizeText(item.q) === normQ);
-
-      if (existingIdx >= 0) {
-        memory[existingIdx] = { q: question, a: answer };
+    function initLockScreen() {
+      const savedPass = localStorage.getItem(STORAGE_KEYS.PASS);
+      lockScreen.style.display = "flex";
+      lockInput.value = "";
+      lockMsg.textContent = "";
+      if (!savedPass) {
+        lockTitle.textContent = "নতুন পাসওয়ার্ড সেট করুন";
+        lockHint.textContent = "অ্যাপ সুরক্ষিত রাখতে একটি পাসওয়ার্ড তৈরি করুন";
+        document.getElementById("unlockBtn").textContent = "সেট ও প্রবেশ করুন";
       } else {
-        memory.unshift({ q: question, a: answer });
+        lockTitle.textContent = "অ্যাপ লক করা আছে";
+        lockHint.textContent = "আপনার সেট করা পাসওয়ার্ড লিখুন";
+        document.getElementById("unlockBtn").textContent = "আনলক করুন";
       }
-      savedCount++;
     }
 
-    if (savedCount > 0) {
-      setMemory(memory);
-    }
-    return savedCount;
-  }
-
-  // নিখুঁত একক উত্তর খোঁজার ইঞ্জিন (শুধু সেরা ১টি উত্তর রিটার্ন করে)
-  function findBestSingleAnswer(userQuery) {
-    const memory = getMemory();
-    if (!memory.length) return null;
-
-    const cleanQuery = normalizeText(userQuery);
-    if (!cleanQuery) return null;
-
-    // ১. প্রথমে ১০০% হুবহু প্রশ্ন মিললে সরাসরি সেটাই দেবে
-    const exactMatch = memory.find(item => normalizeText(item.q) === cleanQuery);
-    if (exactMatch) {
-      return { answer: exactMatch.a, confidence: "১০০% মিল" };
-    }
-
-    // ২. সাধারণ প্রশ্নবোধক শব্দ বাদ দিয়ে মূল শব্দের স্কোরিং
-    const stopWords = new Set(["কী", "কি", "কাকে", "বলে", "কেন", "কখন", "কোথায়", "কে", "কোনটি", "হয়", "হলো", "আছে", "সবচেয়ে", "বড়", "ছোট"]);
-    const queryTokens = cleanQuery.split(" ").filter(w => w.length > 1 && !stopWords.has(w));
-    const fallbackTokens = cleanQuery.split(" ").filter(w => w.length > 1);
-    const tokens = queryTokens.length ? queryTokens : fallbackTokens;
-
-    let bestItem = null;
-    let highestScore = 0;
-
-    for (const item of memory) {
-      const normQ = normalizeText(item.q);
-      const qWords = normQ.split(" ");
-      let score = 0;
-
-      if (normQ.includes(cleanQuery) || cleanQuery.includes(normQ)) {
-        score += 15;
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      const val = lockInput.value.trim();
+      if (val.length < 3) {
+        lockMsg.textContent = "অন্তত ৩ অক্ষরের পাসওয়ার্ড দিন।";
+        return;
       }
+      const savedPass = localStorage.getItem(STORAGE_KEYS.PASS);
+      if (!savedPass) {
+        localStorage.setItem(STORAGE_KEYS.PASS, val);
+        lockScreen.style.display = "none";
+        setStatus("পাসওয়ার্ড সেট হয়েছে");
+      } else if (val === savedPass) {
+        lockScreen.style.display = "none";
+        setStatus("আনলক সফল");
+      } else {
+        lockMsg.textContent = "ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।";
+      }
+    });
 
-      for (const token of tokens) {
-        if (qWords.includes(token)) {
-          score += 5;
-        } else if (normQ.includes(token)) {
-          score += 2;
+    document.getElementById("lockNowBtn").addEventListener("click", initLockScreen);
+    initLockScreen();
+
+    // 3D মডেল ও অ্যানিমেশন
+    const canvas3d = document.getElementById("canvas3d");
+    const scene = new THREE.Scene();
+    const camera3d = new THREE.PerspectiveCamera(60, (canvas3d.clientWidth || 320) / 240, 0.1, 1000);
+    const renderer3d = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true });
+    renderer3d.setSize(canvas3d.clientWidth || 320, 240);
+
+    const coreMesh = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.35, 1),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
+    );
+    scene.add(coreMesh);
+
+    const ringMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(1.9, 0.04, 12, 48),
+      new THREE.MeshBasicMaterial({ color: 0x818cf8 })
+    );
+    scene.add(ringMesh);
+    camera3d.position.z = 4;
+
+    const animModes = ["Pulse", "Spin Fast", "Wave"];
+    document.getElementById("animModeBtn").addEventListener("click", () => {
+      animMode = (animMode + 1) % animModes.length;
+      document.getElementById("animModeBtn").textContent = `✨ 3D অ্যানিমেশন: ${animModes[animMode]}`;
+    });
+
+    let clockT = 0;
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      clockT += 0.03;
+
+      if (animMode === 0) {
+        const s = 1 + Math.sin(clockT * 2) * 0.12;
+        coreMesh.scale.set(s, s, s);
+        coreMesh.rotation.y += 0.012;
+        ringMesh.rotation.x += 0.01;
+      } else if (animMode === 1) {
+        coreMesh.scale.set(1, 1, 1);
+        coreMesh.rotation.x += 0.045;
+        coreMesh.rotation.y += 0.05;
+        ringMesh.rotation.y -= 0.04;
+      } else {
+        coreMesh.position.y = Math.sin(clockT * 2.5) * 0.25;
+        ringMesh.position.y = Math.cos(clockT * 2.5) * 0.2;
+        coreMesh.rotation.z += 0.02;
+      }
+      renderer3d.render(scene, camera3d);
+    }
+    animate3D();
+
+    // বাংলা TTS
+    function speakBangla(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const bnVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("bn"));
+      utter.lang = bnVoice ? bnVoice.lang : "bn-BD";
+      if (bnVoice) utter.voice = bnVoice;
+      utter.rate = 0.98;
+      window.speechSynthesis.speak(utter);
+    }
+
+    document.getElementById("speakLastBtn").addEventListener("click", () => {
+      speakBangla(lastAiReply);
+    });
+
+    // ভয়েস ইনপুট
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    if (SpeechRec) {
+      recognition = new SpeechRec();
+      recognition.lang = "bn-BD";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => setStatus("শুনছি... কথা বলুন");
+      recognition.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        document.getElementById("promptInput").value = spoken;
+        handleQuery(spoken);
+      };
+      recognition.onerror = (e) => {
+        setStatus(`ভয়েস ত্রুটি: ${e.error}`);
+        appendMsg(`ভয়েস ইনপুট সমস্যা (${e.error})। পারমিশন ও ইন্টারনেট চেক করুন।`, "ai");
+      };
+      recognition.onend = () => {
+        if (statusText.textContent.startsWith("শুনছি")) setStatus("প্রস্তুত");
+      };
+    }
+
+    document.getElementById("micBtn").addEventListener("click", async () => {
+      if (!recognition) {
+        appendMsg("এই ব্রাউজার বা WebView-তে SpeechRecognition সাপোর্ট করছে না।", "ai");
+        return;
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(t => t.stop());
+        } catch (err) {
+          setStatus("মাইক্রোফোন পারমিশন প্রয়োজন");
+          appendMsg("মাইক্রোফোন অ্যাক্সেস পাওয়া যায়নি। অ্যাপ পারমিশন চেক করুন।", "ai");
+          return;
         }
       }
+      try {
+        recognition.start();
+      } catch (_) {
+        recognition.stop();
+        setTimeout(() => recognition.start(), 200);
+      }
+    });
 
-      if (score > highestScore) {
-        highestScore = score;
-        bestItem = item;
+    // মেমোরি ও চ্যাট
+    function getMemory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.MEMORY) || "{}");
+      } catch {
+        return {};
       }
     }
 
-    if (bestItem && highestScore >= 4) {
-      const pct = Math.min(99, Math.round((highestScore / (tokens.length * 5 + 5)) * 100));
-      return { answer: bestItem.a, confidence: `${pct}% মিল` };
+    function saveMemory(mem) {
+      localStorage.setItem(STORAGE_KEYS.MEMORY, JSON.stringify(mem));
     }
 
-    return null;
-  }
+    function handleQuery(rawText) {
+      const q = rawText.trim();
+      if (!q) return;
+      appendMsg(q, "user");
 
-  function getTimeStr() {
-    return new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
-  }
+      const mem = getMemory();
+      const key = q.toLowerCase();
+      let reply = "";
 
-  function appendChatMessage(text, sender = "ai", footerTag = "") {
-    const chatBox = document.getElementById("view-chat");
-    const row = document.createElement("div");
-    row.className = `msg-row ${sender}`;
-
-    const bubble = document.createElement("div");
-    bubble.className = "bubble";
-    bubble.textContent = text;
-
-    if (sender === "ai") {
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      meta.innerHTML = `<span>${footerTag || "লোকাল মেমোরি"} • ${getTimeStr()}</span>`;
-
-      const copyBtn = document.createElement("button");
-      copyBtn.className = "copy-mini";
-      copyBtn.textContent = "কপি";
-      copyBtn.onclick = () => {
-        navigator.clipboard.writeText(text);
-        copyBtn.textContent = "কপি হয়েছে ✓";
-        setTimeout(() => (copyBtn.textContent = "কপি"), 1500);
-      };
-      meta.appendChild(copyBtn);
-      bubble.appendChild(meta);
-    }
-
-    row.appendChild(bubble);
-    chatBox.appendChild(row);
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
-
-  function speakBangla(text) {
-    if (!voiceEnabled || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "bn-BD";
-    utter.rate = 1.0;
-    window.speechSynthesis.speak(utter);
-  }
-
-  function toggleVoiceReply() {
-    voiceEnabled = !voiceEnabled;
-    document.getElementById("voiceToggle").textContent = voiceEnabled ? "🔊 ভয়েস: অন" : "🔇 ভয়েস: অফ";
-  }
-
-  function sendChat() {
-    const input = document.getElementById("chatInput");
-    const raw = input.value.trim();
-    if (!raw) return;
-
-    appendChatMessage(raw, "user");
-    input.value = "";
-
-    // শেখানোর কমান্ড চেক
-    if (/^শেখাও\s*:/i.test(raw) || raw.includes("=")) {
-      const count = parseAndSaveLines(raw);
-      if (count > 0) {
-        const reply = count === 1
-          ? "শিখে নিয়েছি এবং মেমোরি ভল্টে সংরক্ষণ করেছি।"
-          : `দারুণ! একসাথে ${count}টি নতুন প্রশ্ন-উত্তর মেমোরিতে সেভ করেছি।`;
-        appendChatMessage(reply, "ai", "মেমোরি ভল্ট");
-        speakBangla(reply);
+      if (mem[key]) {
+        reply = mem[key];
       } else {
-        const err = "সঠিক নিয়মে লিখুন:\nশেখাও: আপনার প্রশ্ন = আপনার উত্তর";
-        appendChatMessage(err, "ai", "নির্দেশনা");
+        reply = `"${q}" বিষয়টি মেমোরিতে সেভ করা হলো।`;
+        mem[key] = reply;
+        saveMemory(mem);
       }
-      return;
+
+      lastAiReply = reply;
+      appendMsg(reply, "ai");
+      speakBangla(reply);
     }
 
-    // সাধারণ প্রশ্ন উত্তর খোঁজা (শুধুমাত্র ১টি উত্তর)
-    const match = findBestSingleAnswer(raw);
-    if (match) {
-      appendChatMessage(match.answer, "ai", `লোকাল মেমোরি (${match.confidence})`);
-      speakBangla(match.answer);
-    } else {
-      const unknown = `এই প্রশ্নটির উত্তর আমার মেমোরিতে নেই। আমাকে শেখাতে লিখুন:\nশেখাও: ${raw} = [উত্তর]`;
-      appendChatMessage(unknown, "ai", "নতুন বিষয়");
-    }
-  }
+    document.getElementById("sendBtn").addEventListener("click", () => {
+      const inp = document.getElementById("promptInput");
+      handleQuery(inp.value);
+      inp.value = "";
+    });
 
-  function handleBulkTeach() {
-    const box = document.getElementById("bulkTeachInput");
-    const count = parseAndSaveLines(box.value);
-    if (count > 0) {
-      box.value = "";
-      switchTab("chat", document.querySelector(".nav-item"));
-      appendChatMessage(`সফলভাবে ${count}টি প্রশ্ন-উত্তর অফলাইন ব্রেনে সেভ হয়েছে!`, "ai", "মেমোরি ভল্ট");
-    } else {
-      alert("প্রতি লাইনে 'শেখাও: প্রশ্ন = উত্তর' ফরম্যাটে লিখুন।");
-    }
-  }
+    // ক্যামেরা
+    const videoEl = document.getElementById("cameraPreview");
+    const snapCanvas = document.getElementById("snapCanvas");
 
-  function createSmartNote() {
-    const topic = document.getElementById("noteTopic").value.trim();
-    const detail = document.getElementById("noteDetail").value.trim();
-    if (!topic || !detail) return alert("বিষয় এবং নোট দুটোই লিখুন।");
+    document.getElementById("camStartBtn").addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        appendMsg("ক্যামেরা API সাপোর্ট করছে না।", "ai");
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+        videoEl.srcObject = cameraStream;
+        videoEl.style.display = "block";
+        setStatus("ক্যামেরা চালু");
+      } catch (err) {
+        setStatus("ক্যামেরা পারমিশন ব্লকড");
+        appendMsg(`ক্যামেরা চালু করা যায়নি: ${err.message}`, "ai");
+      }
+    });
 
-    parseAndSaveLines(`শেখাও: ${topic} = ${detail}`);
-    document.getElementById("noteTopic").value = "";
-    document.getElementById("noteDetail").value = "";
-    switchTab("chat", document.querySelector(".nav-item"));
-    appendChatMessage(`"${topic}" বিষয়ের নোট তৈরি করে মেমোরিতে সেভ করেছি।`, "ai", "স্মার্ট নোট");
-  }
+    document.getElementById("camStopBtn").addEventListener("click", () => {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      videoEl.style.display = "none";
+      setStatus("ক্যামেরা বন্ধ");
+    });
 
-  function renderMemoryList() {
-    const container = document.getElementById("memoryList");
-    const query = document.getElementById("memSearch").value.toLowerCase().trim();
-    const list = getMemory();
+    document.getElementById("camSnapBtn").addEventListener("click", () => {
+      if (!cameraStream || !videoEl.videoWidth) {
+        appendMsg("আগে ক্যামেরা চালু করুন।", "ai");
+        return;
+      }
+      snapCanvas.width = videoEl.videoWidth;
+      snapCanvas.height = videoEl.videoHeight;
+      snapCanvas.getContext("2d").drawImage(videoEl, 0, 0);
+      const dataUrl = snapCanvas.toDataURL("image/jpeg", 0.7);
+      const snaps = JSON.parse(localStorage.getItem(STORAGE_KEYS.SNAPS) || "[]");
+      snaps.push({ time: new Date().toISOString(), img: dataUrl });
+      localStorage.setItem(STORAGE_KEYS.SNAPS, JSON.stringify(snaps));
+      setStatus(`স্ন্যাপশট সেভ হয়েছে (${snaps.length})`);
+      appendMsg(`📸 স্ন্যাপশট সেভ হয়েছে। মোট ছবি: ${snaps.length}`, "ai");
+    });
 
-    const filtered = query
-      ? list.filter(item => item.q.toLowerCase().includes(query) || item.a.toLowerCase().includes(query))
-      : list;
+    // ব্যাকআপ, রিস্টোর ও রিসেট
+    document.getElementById("backupBtn").addEventListener("click", () => {
+      const bundle = {
+        exportedAt: new Date().toISOString(),
+        memory: getMemory(),
+        snaps: JSON.parse(localStorage.getItem(STORAGE_KEYS.SNAPS) || "[]")
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `3d-ai-memo-backup-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("ব্যাকআপ ডাউনলোড হয়েছে");
+    });
 
-    if (!filtered.length) {
-      container.innerHTML = `<div class="card" style="text-align:center; color:#94a3b8;">কোনো মেমোরি পাওয়া যায়নি।</div>`;
-      return;
-    }
+    const restoreFileInput = document.getElementById("restoreFileInput");
+    document.getElementById("restoreTriggerBtn").addEventListener("click", () => {
+      restoreFileInput.click();
+    });
 
-    container.innerHTML = filtered.map((item, idx) => `
-      <div class="mem-item">
-        <div>
-          <div class="mem-q">${idx + 1}. ${escapeHtml(item.q)}</div>
-          <div class="mem-a">${escapeHtml(item.a)}</div>
-        </div>
-        <button class="copy-mini" style="background:#7f1d1d; border-color:#991b1b;" onclick="deleteMemoryItem('${encodeURIComponent(item.q)}')">মুছুন</button>
-      </div>
-    `).join("");
-  }
+    restoreFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.memory) saveMemory(data.memory);
+          if (data.snaps) localStorage.setItem(STORAGE_KEYS.SNAPS, JSON.stringify(data.snaps));
+          setStatus("ব্যাকআপ রিস্টোর সম্পন্ন");
+          appendMsg("✅ ব্যাকআপ ডেটা রিস্টোর হয়েছে।", "ai");
+        } catch {
+          appendMsg("❌ ভুল JSON ব্যাকআপ ফাইল।", "ai");
+        }
+      };
+      reader.readAsText(file);
+    });
 
-  function deleteMemoryItem(encodedQ) {
-    const targetQ = decodeURIComponent(encodedQ);
-    const updated = getMemory().filter(item => item.q !== targetQ);
-    setMemory(updated);
-    renderMemoryList();
-  }
-
-  function clearAllMemory() {
-    if (confirm("আপনি কি নিশ্চিত যে সব মেমোরি মুছে ফেলতে চান?")) {
-      setMemory([]);
-      renderMemoryList();
-    }
-  }
-
-  function exportMemory() {
-    const data = getMemory().map(i => `শেখাও: ${i.q} = ${i.a}`).join("\n");
-    const blob = new Blob([data], { type: "text/plain;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "memo-ai-backup.txt";
-    a.click();
-  }
-
-  function loadStarterPack() {
-    const text = starterData.map(i => `শেখাও: ${i.q} = ${i.a}`).join("\n");
-    const count = parseAndSaveLines(text);
-    alert(`${count}টি প্রাথমিক প্রশ্ন-উত্তর লোড হয়েছে!`);
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-  }
-
-  function switchTab(tabName, btnEl) {
-    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-    document.getElementById(`view-${tabName}`).classList.add("active");
-    if (btnEl) btnEl.classList.add("active");
-
-    document.getElementById("inputDock").style.display = tabName === "chat" ? "flex" : "none";
-    if (tabName === "memory") renderMemoryList();
-  }
-
-  // Voice Input
-  function startVoiceInput() {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) return alert("এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়।");
-    const rec = new SpeechRec();
-    rec.lang = "bn-BD";
-    const micBtn = document.getElementById("micBtn");
-    micBtn.classList.add("listening");
-    rec.onresult = e => {
-      document.getElementById("chatInput").value = e.results[0][0].transcript;
-      sendChat();
-    };
-    rec.onend = () => micBtn.classList.remove("listening");
-    rec.start();
-  }
-
-  // 3D Orb Touch/Mouse Rotation
-  const orbWrapper = document.getElementById("orbWrapper");
-  let isDragging = false, startX = 0, startY = 0;
-  orbWrapper.addEventListener("pointerdown", e => {
-    isDragging = true;
-    startX = e.clientX;
-    startY = e.clientY;
-  });
-  window.addEventListener("pointermove", e => {
-    if (!isDragging) return;
-    const dx = Math.max(-25, Math.min(25, (e.clientX - startX) / 4));
-    const dy = Math.max(-25, Math.min(25, (startY - e.clientY) / 4));
-    orbWrapper.style.transform = `perspective(400px) rotateY(${dx}deg) rotateX(${dy}deg)`;
-  });
-  window.addEventListener("pointerup", () => {
-    isDragging = false;
-    orbWrapper.style.transform = "perspective(400px) rotateY(0deg) rotateX(0deg)";
-  });
-
-  // Init
-  updateCounter();
-  appendChatMessage("স্বাগতম বস! আমি অফলাইনে প্রস্তুত। আমাকে প্রশ্ন করুন, অথবা 'শেখাও: প্রশ্ন = উত্তর' লিখে নতুন কিছু শেখান।", "ai", "মেমো 3D AI");
-</script>
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("সব মেমোরি, স্ন্যাপশট ও পাসওয়ার্ড রিসেট করতে চান?")) return;
+      localStorage.removeItem(STORAGE_KEYS.MEMORY);
+      localStorage.removeItem(STORAGE_KEYS.SNAPS);
+      localStorage.removeItem(STORAGE_KEYS.PASS);
+      chatLog.innerHTML = "";
+      setStatus("রিসেট সম্পন্ন");
+      initLockScreen();
+    });
+  </script>
 </body>
 </html>
